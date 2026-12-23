@@ -17,7 +17,22 @@ flowchart LR
 
 ## Setup instructions
 
-Setup scripts and dependencies will be added during **Module 0, Steps 2–4**.
+Backend (Module 0, Step 2):
+
+```bash
+cd server
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Run backend tests:
+
+```bash
+npm --prefix server test
+```
+
+Frontend and database setup will be added in **Module 0, Steps 3–4**.
 
 Prerequisites on this machine:
 - Node.js `v22+` (verified: `v22.22.1`)
@@ -42,7 +57,7 @@ No `.env` file is needed yet. Planned variables (values will live in `.env`, nev
 
 | Module | Name | Status | README |
 | --- | --- | --- | --- |
-| 0 | Foundation | In progress (Step 1/4 done) | [00-foundation](docs/modules/00-foundation/README.md) |
+| 0 | Foundation | In progress (Step 2/4 done) | [00-foundation](docs/modules/00-foundation/README.md) |
 | 1 | Accounts and verification | Not started | — |
 | 2 | Location and prayer times | Not started | — |
 | 3 | Prayer tracking | Not started | — |

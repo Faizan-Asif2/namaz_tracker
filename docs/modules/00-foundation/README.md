@@ -7,7 +7,7 @@ Set up a clean, version-controlled project skeleton with clear rules, documentat
 ## Completed steps
 
 - [x] **Step 1:** Folder structure, git, `AGENTS.md`, README and docs files
-- [ ] **Step 2:** Express server with a health check, plus the first test
+- [x] **Step 2:** Express server with a health check, plus the first test
 - [ ] **Step 3:** React app that calls the health check
 - [ ] **Step 4:** PostgreSQL, Prisma and a separate test database
 
@@ -23,7 +23,12 @@ Set up a clean, version-controlled project skeleton with clear rules, documentat
 - `docs/modules/00-foundation/README.md` — This module documentation file.
 - `assets/ui-design-option-b.jpg` — Approved Option B UI reference image.
 - `client/src/modules/.gitkeep` — Placeholder so git tracks the empty frontend modules folder.
-- `server/src/modules/.gitkeep` — Placeholder so git tracks the empty backend modules folder.
+- `server/package.json` — Backend dependencies (`express`, `vitest`, `supertest`), ES module config, and scripts (`start`, `dev`, `test`).
+- `server/.env.example` — Environment template with `PORT` and `NODE_ENV`.
+- `server/src/app.js` — Configures Express, mounts `/api/health`, adds JSON 404 handler, and exports `app` without binding a port.
+- `server/src/server.js` — Entry point that reads `PORT` (default `5000`) and starts listening.
+- `server/src/modules/health/health.routes.js` — Handles `GET /` (mounted at `/api/health`) and returns `{ status: 'ok', timestamp }`.
+- `server/src/modules/health/health.test.js` — Vitest + Supertest tests for `GET /api/health` (normal case, unknown route, wrong method) using a fake clock.
 
 ## Data flow
 
@@ -31,18 +36,19 @@ No application code runs yet in Step 1. Below is the **session documentation flo
 
 ```mermaid
 flowchart LR
-    A[New session] --> B[AGENTS.md]
-    B --> C[docs/PROJECT_SPEC.md]
-    B --> D[docs/PROGRESS.md]
-    C --> E[One step plan]
-    D --> E
-    E --> F[Wait for OK]
-    F --> G[Build, test, explain, update docs]
+    R[HTTP Request] --> S["server.js\n(listens on PORT)"]
+    T[Vitest + Supertest] --> A
+    S --> A["app.js\n(express.json + routing + 404 JSON)"]
+    A --> H["health.routes.js\n(GET /api/health)"]
+    H --> O["200 { status: 'ok', timestamp }"]
 ```
 
 ## API endpoints
 
-None yet. (Health check endpoint will be added in Step 2.)
+| Method | Path | Response | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | `200 { "status": "ok", "timestamp": "<ISO>" }` | Confirms the API server is running |
+| Any | Unknown route | `404 { "error": "Route not found" }` | Clean JSON error for missing routes/methods |
 
 ## Database tables
 
@@ -50,18 +56,24 @@ None yet. (PostgreSQL and Prisma setup will be added in Step 4.)
 
 ## How to test
 
-Step 1 has no executable behavior or code yet, so there are no automated tests yet. Verify manually:
+Run the automated backend tests:
 
 ```bash
-ls -la
-wc -c AGENTS.md
-git status
+npm --prefix server test
+```
+
+Manually run the server and check the endpoint:
+
+```bash
+npm --prefix server run dev
+# In another terminal (or browser):
+curl http://localhost:5000/api/health
 ```
 
 Expected:
-- All folders (`assets/`, `docs/modules/00-foundation/`, `client/src/modules/`, `server/src/modules/`) exist.
-- `AGENTS.md` is strictly under `8000` bytes/characters.
-- `git status` shows the initial untracked files and no `.env` or secret files.
+- Tests: `1 passed (1)`, `3 passed (3)`.
+- `GET /api/health` returns HTTP `200` with `{ "status": "ok", "timestamp": "..." }`.
+- `GET /api/unknown` returns HTTP `404` with `{ "error": "Route not found" }`.
 
 ## Common errors
 
@@ -70,6 +82,6 @@ Expected:
 
 ## What I learned
 
-- Every coding session starts by reading `AGENTS.md`, `docs/PROJECT_SPEC.md`, and `docs/PROGRESS.md` so context and rules stay consistent.
-- Separating `docs/PROGRESS.md`, `docs/CHANGELOG.md`, and `docs/BACKLOG.md` keeps day-to-day progress, past detours, and future ideas cleanly organized.
-- `.gitignore` protects secrets like `.env` from ever accidentally ending up in git history.
+- **Separating `app.js` and `server.js`:** Keeping `app.listen()` in `server.js` lets Supertest import `app.js` directly without opening a port during tests.
+- **Fake timers in tests:** Using `vi.useFakeTimers()` and `vi.setSystemTime()` makes timestamp assertions deterministic instead of flaky.
+- **Consistent ES modules:** Setting `"type": "module"` in `server/package.json` lets us use `import`/`export` everywhere across both backend and frontend.
