@@ -1,0 +1,11 @@
+// Prisma schema: tells Prisma which database we use and where to find its link.
+// Tables (User, PrayerLog, etc.) will be added in later modules.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

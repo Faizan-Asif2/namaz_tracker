@@ -29,6 +29,7 @@ npm run dev
 Run backend tests:
 
 ```bash
+npm --prefix server run db:generate
 npm --prefix server test
 ```
 
@@ -40,24 +41,21 @@ npm install
 npm run dev
 ```
 
-Run tests (backend and frontend):
+Run frontend tests:
 
 ```bash
-npm --prefix server test
 npm --prefix client test
 ```
-
-Database setup will be added in **Module 0, Step 4**.
 
 Prerequisites on this machine:
 - Node.js `v22+` (verified: `v22.22.1`)
 - npm `9+` (verified: `9.2.0`)
 - Git (verified: `2.53.0`)
-- PostgreSQL (needed starting in **Module 0, Step 4** — not yet installed in this shell)
+- PostgreSQL (installed locally with `namaz_tracker` and `namaz_tracker_test`)
 
 ## Environment variables
 
-No `.env` file is needed yet. Planned variables (values will live in `.env`, never in code, with `.env.example` committed):
+Real values live in `server/.env` (never committed). Safe placeholders are in `server/.env.example`:
 
 | Variable | Purpose | Introduced in |
 | --- | --- | --- |
@@ -72,7 +70,7 @@ No `.env` file is needed yet. Planned variables (values will live in `.env`, nev
 
 | Module | Name | Status | README |
 | --- | --- | --- | --- |
-| 0 | Foundation | In progress (Step 3/4 done) | [00-foundation](docs/modules/00-foundation/README.md) |
+| 0 | Foundation | Complete | [00-foundation](docs/modules/00-foundation/README.md) |
 | 1 | Accounts and verification | Not started | — |
 | 2 | Location and prayer times | Not started | — |
 | 3 | Prayer tracking | Not started | — |
