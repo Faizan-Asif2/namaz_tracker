@@ -32,7 +32,22 @@ Run backend tests:
 npm --prefix server test
 ```
 
-Frontend and database setup will be added in **Module 0, Steps 3–4**.
+Frontend (Module 0, Step 3):
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Run tests (backend and frontend):
+
+```bash
+npm --prefix server test
+npm --prefix client test
+```
+
+Database setup will be added in **Module 0, Step 4**.
 
 Prerequisites on this machine:
 - Node.js `v22+` (verified: `v22.22.1`)
@@ -57,7 +72,7 @@ No `.env` file is needed yet. Planned variables (values will live in `.env`, nev
 
 | Module | Name | Status | README |
 | --- | --- | --- | --- |
-| 0 | Foundation | In progress (Step 2/4 done) | [00-foundation](docs/modules/00-foundation/README.md) |
+| 0 | Foundation | In progress (Step 3/4 done) | [00-foundation](docs/modules/00-foundation/README.md) |
 | 1 | Accounts and verification | Not started | — |
 | 2 | Location and prayer times | Not started | — |
 | 3 | Prayer tracking | Not started | — |
