@@ -24,4 +24,17 @@ model User {
   phoneVerified Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  emailTokens   EmailVerificationToken[]
+}
+
+// Stores hashed one-time links for verifying a user's email address.
+// We save only tokenHash (SHA-256), never the raw token sent in the link.
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 }
