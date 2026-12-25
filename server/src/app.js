@@ -1,5 +1,6 @@
 import express from 'express';
 import healthRoutes from './modules/health/health.routes.js';
+import authRoutes from './modules/auth/auth.routes.js';
 
 const app = express();
 
@@ -8,6 +9,7 @@ app.use(express.json());
 
 // Feature module routes
 app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
 
 // Return JSON instead of Express's default HTML page for unknown routes or methods.
 app.use((req, res) => {

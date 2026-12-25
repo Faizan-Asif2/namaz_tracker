@@ -7,7 +7,7 @@ Let people safely create an account, verify their email with a one-time expiring
 ## Completed steps
 
 - [x] **Step 1:** User table (`User` model and first Prisma migration)
-- [ ] **Step 2:** Sign up with input validation and password hashing
+- [x] **Step 2:** Sign up with input validation and password hashing
 - [ ] **Step 3:** Email verification with an expiring one-time link
 - [ ] **Step 4:** Login, logout, secure `httpOnly` cookie
 - [ ] **Step 5:** Forgot password
@@ -18,19 +18,28 @@ Let people safely create an account, verify their email with a one-time expiring
 - `server/prisma/schema.prisma` — Defines the `User` database table.
 - `server/prisma/migrations/20261225104510_create_user_table/migration.sql` — SQL migration that creates the `User` table in PostgreSQL.
 - `server/src/modules/auth/user.model.test.js` — Database tests for the `User` model against `namaz_tracker_test`.
+- `server/src/modules/auth/auth.validation.js` — `zod` schema validating sign-up input (trims name, trims & lowercases email, keeps spaces in password).
+- `server/src/modules/auth/auth.routes.js` — `POST /api/auth/signup` endpoint with validation, `bcryptjs` hashing, safe response fields, and duplicate-email `409` handling.
+- `server/src/modules/auth/signup.test.js` — Supertest + Vitest tests for sign-up (normal, duplicate case-insensitive email, invalid inputs, password spaces, safe `500`).
+- `server/src/app.js` — Mounts `authRoutes` at `/api/auth`.
 
 ## Data flow
 
 ```mermaid
 flowchart LR
-    S["schema.prisma (User model)"] --> M1["prisma migrate dev\n(updates namaz_tracker)"]
-    S --> M2["prisma migrate deploy\n(updates namaz_tracker_test)"]
-    S --> G["prisma generate\n(updates @prisma/client)"]
+    C[Client / curl] -->|"POST /api/auth/signup"| V["auth.validation.js (zod)"]
+    V -->|invalid| E400["400 { error, details }"]
+    V -->|valid| H["bcryptjs.hash(password, 12)"]
+    H --> P["Prisma user.create()"]
+    P -->|P2002 duplicate| E409["409 Email already exists"]
+    P -->|saved| R201["201 { user } (no passwordHash)"]
 ```
 
 ## API endpoints
 
-None yet. (Sign up endpoint comes in Step 2.)
+| Method | Path | Response | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/signup` | `201 { user }`, `400`, `409`, or `500` | Validates input, hashes password, and creates a new user |
 
 ## Database tables
 
@@ -61,3 +70,6 @@ npm --prefix client test
 - A Prisma migration saves every database table change as a numbered SQL recipe so we can safely apply the exact same structure to both our real database and our test database.
 - `@unique` on `email` enforces no duplicate accounts right inside PostgreSQL itself.
 - Storing `passwordHash` instead of plain passwords and adding `phoneVerified` upfront keeps the database secure and ready for future features.
+- Lowercasing emails during validation prevents duplicate accounts that only differ by capital letters (`Amina@Mail.com` vs `amina@mail.com`).
+- Using Prisma `select` ensures `passwordHash` never leaks back in an API response.
+- Never trimming passwords preserves spaces that users intentionally include in passphrases.
