@@ -1,11 +1,13 @@
 import express from 'express';
+import cookieParser from 'cookie-parser';
 import healthRoutes from './modules/health/health.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 
 const app = express();
 
-// Parse incoming JSON request bodies for future API routes.
+// Parse incoming JSON request bodies and cookies for API routes.
 app.use(express.json());
+app.use(cookieParser());
 
 // Feature module routes
 app.use('/api/health', healthRoutes);

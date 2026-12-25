@@ -1,12 +1,20 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import prisma from '../../db/prisma.js';
-import { signupSchema } from './auth.validation.js';
+import { signupSchema, loginSchema } from './auth.validation.js';
 import {
   createVerificationToken,
   sendVerificationEmail,
   verifyEmailToken,
 } from './emailVerification.service.js';
+import {
+  SESSION_COOKIE_NAME,
+  clearSessionCookie,
+  createSession,
+  deleteSession,
+  requireAuth,
+  setSessionCookie,
+} from './session.service.js';
 
 const router = Router();
 
@@ -131,6 +139,88 @@ router.post('/resend-verification', async (req, res) => {
       error: 'Could not send verification email right now',
     });
   }
+});
+
+// Mounted at POST /api/auth/login
+router.post('/login', async (req, res) => {
+  const parsed = loginSchema.safeParse(req.body ?? {});
+
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: 'Please check your login details',
+      details: parsed.error.flatten().fieldErrors,
+    });
+  }
+
+  const { email, password } = parsed.data;
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        error: 'Invalid email or password',
+      });
+    }
+
+    const passwordMatches = await bcrypt.compare(password, user.passwordHash);
+
+    if (!passwordMatches) {
+      return res.status(401).json({
+        error: 'Invalid email or password',
+      });
+    }
+
+    // Check emailVerified only AFTER confirming the password so strangers cannot probe accounts.
+    if (!user.emailVerified) {
+      return res.status(403).json({
+        error: 'Please verify your email before logging in',
+      });
+    }
+
+    const sessionToken = await createSession(user.id);
+    setSessionCookie(res, sessionToken);
+
+    return res.status(200).json({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        emailVerified: user.emailVerified,
+        phoneNumber: user.phoneNumber,
+        phoneVerified: user.phoneVerified,
+        createdAt: user.createdAt,
+      },
+    });
+  } catch (error) {
+    console.error('Login failed:', error.message);
+    return res.status(500).json({
+      error: 'Could not log in right now',
+    });
+  }
+});
+
+// Mounted at POST /api/auth/logout
+router.post('/logout', async (req, res) => {
+  const rawToken = req.cookies?.[SESSION_COOKIE_NAME];
+
+  try {
+    await deleteSession(rawToken);
+    clearSessionCookie(res);
+    return res.status(200).json({ message: 'Logged out successfully' });
+  } catch (error) {
+    console.error('Logout failed:', error.message);
+    return res.status(500).json({
+      error: 'Could not log out right now',
+    });
+  }
+});
+
+// Mounted at GET /api/auth/me — returns the currently logged-in user.
+router.get('/me', requireAuth, (req, res) => {
+  return res.status(200).json({ user: req.user });
 });
 
 export default router;

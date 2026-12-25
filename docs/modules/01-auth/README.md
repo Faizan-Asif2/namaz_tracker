@@ -9,7 +9,7 @@ Let people safely create an account, verify their email with a one-time expiring
 - [x] **Step 1:** User table (`User` model and first Prisma migration)
 - [x] **Step 2:** Sign up with input validation and password hashing
 - [x] **Step 3:** Email verification with an expiring one-time link
-- [ ] **Step 4:** Login, logout, secure `httpOnly` cookie
+- [x] **Step 4:** Login, logout, secure `httpOnly` cookie
 - [ ] **Step 5:** Forgot password
 - [ ] **Step 6:** Phone number format validation (E.164)
 
@@ -25,7 +25,10 @@ Let people safely create an account, verify their email with a one-time expiring
 - `server/src/modules/auth/emailVerification.service.js` — Creates hashed 24h one-time tokens, verifies atomically in a transaction, and logs verification links in dev (Brevo comes in Module 6).
 - `server/src/modules/auth/emailVerification.test.js` — Tests hashed storage, one-time use, 24h expiry (fake clock), bad tokens, and resend behavior.
 - `server/vitest.config.js` — Sets `fileParallelism: false` so DB test files never collide on the same test database.
-- `server/src/app.js` — Mounts `authRoutes` at `/api/auth`.
+- `server/prisma/migrations/20261225122301_add_session_table/migration.sql` — Creates the `Session` table for logged-in sessions.
+- `server/src/modules/auth/session.service.js` — Creates hashed 7-day sessions, sets/clears the `HttpOnly` cookie, and provides reusable `requireAuth` middleware.
+- `server/src/modules/auth/session.test.js` — Tests login, `HttpOnly` cookie, hashed DB storage, same `401` on wrong email/password, `403` unverified user, logout, 7-day expiry, and missing cookie.
+- `server/src/app.js` — Mounts `cookieParser()` and `authRoutes` at `/api/auth`.
 
 ## Data flow
 
@@ -46,6 +49,9 @@ flowchart LR
 | `POST` | `/api/auth/signup` | `201 { user }`, `400`, `409`, or `500` | Validates input, hashes password, creates user, sends verification link |
 | `POST` | `/api/auth/verify-email` | `200`, `400`, or `500` | Verifies a one-time expiring token and marks `emailVerified = true` |
 | `POST` | `/api/auth/resend-verification` | `200`, `400`, or `500` | Replaces old unused link with a new one (same safe reply for unknown emails) |
+| `POST` | `/api/auth/login` | `200 { user }`, `400`, `401`, `403`, or `500` | Checks password & email verification, saves DB session, sets `HttpOnly` cookie |
+| `POST` | `/api/auth/logout` | `200` or `500` | Deletes DB session row and clears the session cookie |
+| `GET` | `/api/auth/me` | `200 { user }` or `401` | Protected by `requireAuth`; returns the currently logged-in user |
 
 ## Database tables
 
@@ -66,6 +72,13 @@ flowchart LR
 - `expiresAt` — Expiration time (24 hours from creation)
 - `usedAt` — Filled once verified so the link can never be reused
 - `createdAt` — Automatic creation timestamp
+
+### `Session`
+- `id` — Unique string ID (`cuid`)
+- `userId` — Foreign key to `User.id` (`onDelete: Cascade`)
+- `tokenHash` — Unique SHA-256 hash of the session cookie value
+- `expiresAt` — Expiration time (7 days from login)
+- `createdAt` — Automatic login timestamp
 
 ## How to test
 
@@ -90,3 +103,5 @@ npm --prefix client test
 - Storing only the SHA-256 hash of verification tokens keeps stolen database dumps from letting attackers verify someone else's account.
 - Using `POST /api/auth/verify-email` (not `GET`) prevents email link scanners from accidentally verifying accounts automatically.
 - Returning the exact same `200` message on resend stops strangers from discovering which emails have accounts.
+- Database-backed sessions with `HttpOnly` cookies allow real instant logout (deleting the row immediately kills the cookie) and block JavaScript from stealing the cookie.
+- Checking `emailVerified` only *after* confirming the password gives helpful `403` errors to real users without revealing accounts to strangers.

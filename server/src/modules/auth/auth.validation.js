@@ -19,3 +19,15 @@ export const signupSchema = z.object({
     .min(8, 'Password must be at least 8 characters')
     .max(128, 'Password must be 128 characters or less'),
 });
+
+// Rules for logging in. We do not enforce min(8) here so wrong passwords simply return 401.
+export const loginSchema = z.object({
+  email: z
+    .string({ required_error: 'Email is required' })
+    .trim()
+    .toLowerCase()
+    .email('Please enter a valid email address'),
+  password: z
+    .string({ required_error: 'Password is required' })
+    .min(1, 'Password is required'),
+});
