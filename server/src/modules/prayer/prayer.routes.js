@@ -7,9 +7,15 @@ import {
   ISHA_END_EXPLANATION,
   ISHA_END_PREFERENCES,
   getDefaultPrayerSettings,
+  isValidTimeZone,
   locationSchema,
   settingsSchema,
 } from './prayer.validation.js';
+import {
+  calculatePrayerTimes,
+  getTodayDateString,
+  parseDateString,
+} from './prayerTimes.service.js';
 
 const router = Router();
 
@@ -141,6 +147,101 @@ router.put('/settings', requireAuth, async (req, res) => {
     console.error('Failed to save prayer settings:', error.message);
     return res.status(500).json({ error: 'Could not save prayer settings right now' });
   }
+});
+
+// Mounted at GET /api/prayer/times?date=YYYY-MM-DD — uses the logged-in user's saved settings.
+router.get('/times', requireAuth, async (req, res) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: { ...locationSelect, ...settingsSelect },
+    });
+
+    if (user.latitude === null || user.longitude === null || !user.timeZone) {
+      return res.status(400).json({
+        error: 'Please save your location before requesting prayer times',
+      });
+    }
+
+    const dateString =
+      typeof req.query.date === 'string' && req.query.date.trim()
+        ? req.query.date.trim()
+        : getTodayDateString(user.timeZone);
+
+    if (!parseDateString(dateString)) {
+      return res.status(400).json({
+        error: 'Please provide a valid date in YYYY-MM-DD format',
+      });
+    }
+
+    const settings = resolveSettings(user);
+    const schedule = calculatePrayerTimes({
+      latitude: user.latitude,
+      longitude: user.longitude,
+      timeZone: user.timeZone,
+      dateString,
+      ...settings,
+    });
+
+    return res.status(200).json(schedule);
+  } catch (error) {
+    console.error('Failed to calculate prayer times:', error.message);
+    return res.status(500).json({ error: 'Could not calculate prayer times right now' });
+  }
+});
+
+// Mounted at GET /api/prayer/preview — public read-only calculation with no personal data.
+router.get('/preview', (req, res) => {
+  const latitude = Number(req.query.latitude);
+  const longitude = Number(req.query.longitude);
+  const timeZone = typeof req.query.timeZone === 'string' ? req.query.timeZone.trim() : '';
+  const countryCode =
+    typeof req.query.countryCode === 'string' ? req.query.countryCode.trim().toUpperCase() : null;
+
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
+    return res.status(400).json({ error: 'Latitude must be between -90 and 90' });
+  }
+  if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    return res.status(400).json({ error: 'Longitude must be between -180 and 180' });
+  }
+  if (!isValidTimeZone(timeZone)) {
+    return res.status(400).json({ error: 'Please provide a valid IANA time zone' });
+  }
+
+  const defaults = getDefaultPrayerSettings(countryCode);
+  const calculationMethod =
+    typeof req.query.method === 'string' && CALCULATION_METHODS.includes(req.query.method)
+      ? req.query.method
+      : defaults.calculationMethod;
+  const asrSchool =
+    typeof req.query.asr === 'string' && ASR_SCHOOLS.includes(req.query.asr)
+      ? req.query.asr
+      : defaults.asrSchool;
+  const ishaEndPreference =
+    typeof req.query.ishaEnd === 'string' && ISHA_END_PREFERENCES.includes(req.query.ishaEnd)
+      ? req.query.ishaEnd
+      : defaults.ishaEndPreference;
+
+  const dateString =
+    typeof req.query.date === 'string' && req.query.date.trim()
+      ? req.query.date.trim()
+      : getTodayDateString(timeZone);
+
+  if (!parseDateString(dateString)) {
+    return res.status(400).json({ error: 'Please provide a valid date in YYYY-MM-DD format' });
+  }
+
+  const schedule = calculatePrayerTimes({
+    latitude,
+    longitude,
+    timeZone,
+    dateString,
+    calculationMethod,
+    asrSchool,
+    ishaEndPreference,
+  });
+
+  return res.status(200).json(schedule);
 });
 
 export default router;

@@ -3,8 +3,8 @@
 ## Current position
 
 - **Module:** 2 — Location and prayer times
-- **Step:** 3 — Settings: calculation method and Asr school (Hanafi or Shafi)
-- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 4)
+- **Step:** 4 — Calculate start and end time of each prayer for any date
+- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 5)
 
 ## What is done
 
@@ -21,10 +21,10 @@
 - [x] **Module 2, Step 1:** Added browser geolocation helper (`getBrowserLocation`), Open-Meteo manual city search fallback (`searchCities`), `LocationPicker` component in `App.jsx`, Module 2 README, and 6 passing React Testing Library tests (44/44 total tests passing).
 - [x] **Module 2, Step 2:** Added optional location columns (`latitude`, `longitude`, `timeZone`, `locationLabel`, `countryCode`) to `User` via migration `20261226091437_add_user_location`, protected `GET/PUT /api/prayer/location` with built-in IANA time zone validation, and 5 passing tests (49/49 total tests passing).
 - [x] **Module 2, Step 3:** Added `calculationMethod`, `asrSchool`, and `ishaEndPreference` via migration `20261226092302_add_prayer_settings`, country-aware defaults (Pakistan: `Karachi` + `Hanafi` + `midnight`), protected `GET/PUT /api/prayer/settings` with Isha explanation, and 5 passing tests (54/54 total tests passing).
+- [x] **Module 2, Step 4:** Installed `adhan`, added `prayerTimes.service.js` (exact start/end rules, Islamic midnight vs Fajr, high-latitude rule, Hijri date), `GET /api/prayer/times`, public `GET /api/prayer/preview`, UI date picker + 5-prayer preview table in `App.jsx`, and 5 passing tests (59/59 total tests passing).
 
 ## What is left in Module 2
 
-- [ ] **Step 4:** Calculate start and end time of each prayer for any date
 - [ ] **Step 5:** Today screen with countdown to next prayer
 - [ ] **Step 6:** Tests for different countries, seasons, daylight saving, and high latitudes
 
