@@ -4,7 +4,7 @@
 
 - **Module:** 3 — Prayer tracking
 - **Step:** 5 — A user can only read and change their own data
-- **Status:** Complete — waiting for Module 3 manual checklist, understanding answers, and `NEXT` to start Module 4
+- **Status:** Complete! Module 3 gate passed (waiting for `NEXT` to start Module 4, Step 1)
 
 ## What is done
 
@@ -33,7 +33,7 @@
 
 ## What is left in Module 3
 
-- [ ] **Module 3 gate:** User completes the manual UI checklist, answers the 2 questions, and confirms ready for Module 4.
+None — all 5 steps, all automated tests (96/96), manual UI checks, and understanding questions are complete!
 
 ## Active detours (`CHANGE:` bookmarks)
 

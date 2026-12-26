@@ -73,7 +73,7 @@ Real values live in `server/.env` (never committed). Safe placeholders are in `s
 | 0 | Foundation | Complete | [00-foundation](docs/modules/00-foundation/README.md) |
 | 1 | Accounts and verification | Complete | [01-auth](docs/modules/01-auth/README.md) |
 | 2 | Location and prayer times | Complete | [02-location-prayer-times](docs/modules/02-location-prayer-times/README.md) |
-| 3 | Prayer tracking | Steps 5/5 done (manual gate check pending) | [03-prayer-tracking](docs/modules/03-prayer-tracking/README.md) |
+| 3 | Prayer tracking | Complete | [03-prayer-tracking](docs/modules/03-prayer-tracking/README.md) |
 | 4 | Streaks | Not started | — |
 | 5 | Qibla | Not started | — |
 | 6 | Email notifications | Not started | — |
