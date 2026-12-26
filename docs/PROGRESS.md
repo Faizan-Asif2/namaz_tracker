@@ -3,8 +3,8 @@
 ## Current position
 
 - **Module:** 2 — Location and prayer times
-- **Step:** 5 — Today screen with countdown to next prayer
-- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 6)
+- **Step:** 6 — Tests for different countries, seasons, daylight saving, and high latitudes
+- **Status:** Complete! Module 2 gate passed (waiting for `NEXT` to start Module 3, Step 1)
 
 ## What is done
 
@@ -23,10 +23,11 @@
 - [x] **Module 2, Step 3:** Added `calculationMethod`, `asrSchool`, and `ishaEndPreference` via migration `20261226092302_add_prayer_settings`, country-aware defaults (Pakistan: `Karachi` + `Hanafi` + `midnight`), protected `GET/PUT /api/prayer/settings` with Isha explanation, and 5 passing tests (54/54 total tests passing).
 - [x] **Module 2, Step 4:** Installed `adhan`, added `prayerTimes.service.js` (exact start/end rules, Islamic midnight vs Fajr, high-latitude rule, Hijri date), `GET /api/prayer/times`, public `GET /api/prayer/preview`, UI date picker + 5-prayer preview table in `App.jsx`, and 5 passing tests (59/59 total tests passing).
 - [x] **Module 2, Step 5:** Built Option B–inspired `TodayPrayerScreen` with live 1-second countdown (switches to tomorrow's real Fajr after Isha), 5 individual prayer cards with text+icon status badges (`Now`/`Upcoming`/`Ended`), date picker, and 4 passing fake-clock tests (63/63 total tests passing).
+- [x] **Module 2, Step 6:** Added `prayerTimes.edgeCases.test.js` covering Makkah/New York/Tokyo/Sydney, Northern vs Southern hemisphere seasons, London spring-forward & New York fall-back DST, Oslo & Reykjavik high latitudes, leap days, and New Year rollover (69/69 total tests passing).
 
 ## What is left in Module 2
 
-- [ ] **Step 6:** Tests for different countries, seasons, daylight saving, and high latitudes
+None — all 6 steps, all automated tests (69/69), manual UI checks, and understanding questions are complete!
 
 ## Active detours (`CHANGE:` bookmarks)
 

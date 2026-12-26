@@ -11,7 +11,7 @@ Let each user pick their location (browser GPS or manual city search), save thei
 - [x] **Step 3:** Settings: calculation method and Asr school (Hanafi or Shafi)
 - [x] **Step 4:** Calculate start and end time of each prayer for any date
 - [x] **Step 5:** Today screen with countdown to next prayer
-- [ ] **Step 6:** Tests for different countries, seasons, daylight saving, and high latitudes
+- [x] **Step 6:** Tests for different countries, seasons, daylight saving, and high latitudes
 
 ## File list
 
@@ -30,6 +30,7 @@ Let each user pick their location (browser GPS or manual city search), save thei
 - `server/src/modules/prayer/settings.test.js` — Tests Pakistan/non-Pakistan defaults, custom overrides, invalid values, auth & isolation, and Isha explanation.
 - `server/src/modules/prayer/prayerTimes.service.js` — Uses `adhan` to calculate start/end times for any date, Islamic midnight vs Fajr, high-latitude rule, and Hijri date.
 - `server/src/modules/prayer/prayerTimes.test.js` — Tests exact end-time rules, Isha preference switch, Hanafi vs Shafi Asr, invalid dates, missing location, auth, and preview endpoint.
+- `server/src/modules/prayer/prayerTimes.edgeCases.test.js` — Tests countries, opposite-hemisphere seasons, London & New York DST transitions, Oslo & Reykjavik high latitudes, leap days, and New Year rollover.
 - `server/src/app.js` — Mounts `prayerRoutes` at `/api/prayer`.
 
 ## Data flow
