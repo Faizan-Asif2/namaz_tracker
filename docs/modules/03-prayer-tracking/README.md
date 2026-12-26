@@ -10,7 +10,7 @@ Let each user record their 5 daily prayers as `on_time`, `late`, `qada`, or `exc
 - [x] **Step 2:** Mark as on time, late, qada, or excused (unmarked past shows as missed)
 - [x] **Step 3:** Undo a wrong mark
 - [x] **Step 4a:** History calendar backend API (`GET /api/tracking/history`)
-- [ ] **Step 4b:** Yearly prayer contribution heatmap UI (Option B Section 8.4)
+- [x] **Step 4b:** Yearly prayer contribution heatmap UI (Option B Section 8.4)
 - [ ] **Step 5:** A user can only read and change their own data
 
 ## File list
@@ -24,6 +24,10 @@ Let each user record their 5 daily prayers as `on_time`, `late`, `qada`, or `exc
 - `server/src/modules/tracking/undo.test.js` — Tests undoing marks, repeat undo `404`, invalid params `400`, auth `401`, and user isolation.
 - `server/src/modules/tracking/history.test.js` — Tests date ranges, separate counts, past `missed` vs future `not_due`, 365-day default, invalid ranges, auth, and isolation.
 - `server/src/app.js` — Mounts `trackingRoutes` at `/api/tracking`.
+- `client/src/modules/tracking/heatmapUtils.js` — Groups daily records into ~52 weekly columns, defines non-color status badges (`STATUS_META`), and provides clearly labeled preview data for logged-out viewing.
+- `client/src/modules/tracking/YearlyHeatmap.jsx` — Accessible 52-week contribution heatmap with legend and click-to-expand inline details panel below the grid (no modal/drawer).
+- `client/src/modules/tracking/YearlyHeatmap.test.jsx` — RTL tests for grid/legend, inline panel, separate summary wording, future `Not yet due`, and Enter key access.
+- `client/src/App.jsx` — Loads real `/api/tracking/history` when logged in or clearly badged preview while logged out.
 
 ## Data flow
 
@@ -75,3 +79,4 @@ npm --prefix client test
 - Using Prisma `upsert` means changing a prayer's status cleanly updates the same row without throwing duplicate errors.
 - Deriving `missed`, `due`, and `upcoming` on read guarantees future prayers are never shown as missed.
 - Using `deleteMany` scoped to `userId: req.user.id` guarantees one user can never delete another user's mark and handles double-clicks cleanly with `404`.
+- Expanding heatmap day details inline below the grid (using `<button>` squares with `aria-label` and `aria-pressed`) keeps it mobile-friendly, keyboard-accessible, and faithful to Section 8.4.

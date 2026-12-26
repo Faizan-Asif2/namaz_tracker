@@ -3,8 +3,8 @@
 ## Current position
 
 - **Module:** 3 — Prayer tracking
-- **Step:** 4a — History calendar backend API (`GET /api/tracking/history`)
-- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 4b: yearly heatmap UI)
+- **Step:** 4b — Yearly prayer contribution heatmap UI (Option B Section 8.4)
+- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 5)
 
 ## What is done
 
@@ -28,10 +28,10 @@
 - [x] **Module 3, Step 2:** Added `tracking.service.js` (`resolveDisplayStatus`, `buildDaySummary`), protected `GET /api/tracking/day` & `PUT /api/tracking/logs` (`upsert`, blocks future dates & `'missed'`), and 5 passing fake-clock tests (79/79 total tests passing).
 - [x] **Module 3, Step 3:** Added protected `DELETE /api/tracking/logs/:date/:prayer` (`deleteMany` scoped to `req.user.id`, safe `404` on repeat/missing) and 4 passing tests (83/83 total tests passing).
 - [x] **Module 3, Step 4a:** Added `buildHistoryDays` and protected `GET /api/tracking/history?from=&to=` (defaults to 365 days, max 366, separate counts, past `missed` vs future `not_due`, on-time heatmap `level` 0–4) with 4 passing tests (87/87 total tests passing).
+- [x] **Module 3, Step 4b:** Built Option B 52-week `YearlyHeatmap` component (month/weekday labels, legend, mobile horizontal scroll, keyboard-accessible squares, inline below-heatmap 5-prayer details panel, honest on-time summary) and 4 passing RTL tests (91/91 total tests passing).
 
 ## What is left in Module 3
 
-- [ ] **Step 4b:** Yearly prayer contribution heatmap UI component (Option B Section 8.4)
 - [ ] **Step 5:** A user can only read and change their own data (audit & cross-endpoint isolation test)
 
 ## Active detours (`CHANGE:` bookmarks)
