@@ -11,7 +11,7 @@ Let people safely create an account, verify their email with a one-time expiring
 - [x] **Step 3:** Email verification with an expiring one-time link
 - [x] **Step 4:** Login, logout, secure `httpOnly` cookie
 - [x] **Step 5:** Forgot password
-- [ ] **Step 6:** Phone number format validation (E.164)
+- [x] **Step 6:** Phone number format validation (E.164)
 
 ## File list
 
@@ -31,6 +31,7 @@ Let people safely create an account, verify their email with a one-time expiring
 - `server/prisma/migrations/20261226083428_add_password_reset_token/migration.sql` — Creates the `PasswordResetToken` table.
 - `server/src/modules/auth/passwordReset.service.js` — Creates 1-hour hashed reset tokens, atomically updates the password and clears all active sessions, and logs reset links in dev.
 - `server/src/modules/auth/passwordReset.test.js` — Tests hashed storage, session invalidation, single-use rule, 1-hour expiry (fake clock), enumeration safety, and bad input.
+- `server/src/modules/auth/phone.test.js` — Tests E.164 phone validation on signup and `PATCH /phone`, invalid formats, clearing with `null`, resetting `phoneVerified`, auth guard, and user isolation.
 - `server/src/app.js` — Mounts `cookieParser()` and `authRoutes` at `/api/auth`.
 
 ## Data flow
@@ -57,6 +58,7 @@ flowchart LR
 | `GET` | `/api/auth/me` | `200 { user }` or `401` | Protected by `requireAuth`; returns the currently logged-in user |
 | `POST` | `/api/auth/forgot-password` | `200`, `400`, or `500` | Always returns same reply; sends 1-hour reset link if account exists |
 | `POST` | `/api/auth/reset-password` | `200`, `400`, or `500` | Verifies token, saves new password hash, and logs out all old sessions |
+| `PATCH` | `/api/auth/phone` | `200 { user, note }`, `400`, `401`, or `500` | Protected by `requireAuth`; validates E.164 format only and resets `phoneVerified` to `false` |
 
 ## Database tables
 
@@ -119,3 +121,4 @@ npm --prefix client test
 - Database-backed sessions with `HttpOnly` cookies allow real instant logout (deleting the row immediately kills the cookie) and block JavaScript from stealing the cookie.
 - Checking `emailVerified` only *after* confirming the password gives helpful `403` errors to real users without revealing accounts to strangers.
 - Deleting all `Session` rows inside the password-reset transaction immediately kicks out any old logged-in devices or stolen cookies.
+- E.164 phone validation checks format only (`+` + country code + 8–15 digits), never ownership — so `phoneVerified` always resets to `false` whenever a number is added or changed.

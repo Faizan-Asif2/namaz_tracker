@@ -6,6 +6,7 @@ import {
   loginSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  phoneUpdateSchema,
 } from './auth.validation.js';
 import {
   createVerificationToken,
@@ -48,7 +49,7 @@ router.post('/signup', async (req, res) => {
     });
   }
 
-  const { name, email, password } = parsed.data;
+  const { name, email, password, phoneNumber } = parsed.data;
 
   try {
     const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
@@ -58,6 +59,9 @@ router.post('/signup', async (req, res) => {
         name,
         email,
         passwordHash,
+        phoneNumber: phoneNumber ?? null,
+        // Format-only check does not prove ownership, so always start false.
+        phoneVerified: false,
       },
       // Select only safe fields so passwordHash is never sent back to the browser.
       select: {
@@ -233,6 +237,49 @@ router.post('/logout', async (req, res) => {
 // Mounted at GET /api/auth/me — returns the currently logged-in user.
 router.get('/me', requireAuth, (req, res) => {
   return res.status(200).json({ user: req.user });
+});
+
+// Mounted at PATCH /api/auth/phone — validates E.164 format only (no SMS/WhatsApp OTP yet).
+router.patch('/phone', requireAuth, async (req, res) => {
+  const parsed = phoneUpdateSchema.safeParse(req.body ?? {});
+
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: 'Please check your phone number format',
+      details: parsed.error.flatten().fieldErrors,
+    });
+  }
+
+  try {
+    const user = await prisma.user.update({
+      where: { id: req.user.id },
+      data: {
+        phoneNumber: parsed.data.phoneNumber,
+        // Always reset phoneVerified when changing/clearing the number so a user
+        // cannot keep an old verified badge after switching numbers (for future OTP).
+        phoneVerified: false,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        emailVerified: true,
+        phoneNumber: true,
+        phoneVerified: true,
+        createdAt: true,
+      },
+    });
+
+    return res.status(200).json({
+      user,
+      note: 'Phone number format validated only; SMS/WhatsApp verification is not enabled yet.',
+    });
+  } catch (error) {
+    console.error('Phone update failed:', error.message);
+    return res.status(500).json({
+      error: 'Could not update phone number right now',
+    });
+  }
 });
 
 // Mounted at POST /api/auth/forgot-password

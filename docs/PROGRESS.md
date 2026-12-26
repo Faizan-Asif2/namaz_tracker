@@ -3,8 +3,8 @@
 ## Current position
 
 - **Module:** 1 — Accounts and verification
-- **Step:** 5 — Forgot password
-- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 6)
+- **Step:** 6 — Phone number format validation (E.164)
+- **Status:** Complete — waiting for Module 1 manual checklist, understanding answers, and `NEXT` to start Module 2
 
 ## What is done
 
@@ -17,10 +17,11 @@
 - [x] **Module 1, Step 3:** Added `EmailVerificationToken` table & migration `20261225121000_add_email_verification_token`, SHA-256 token hashing, 24h expiry, atomic single-use verification via `POST /api/auth/verify-email`, safe `POST /api/auth/resend-verification`, `fileParallelism: false` in Vitest, and 5 passing tests (23/23 total tests passing).
 - [x] **Module 1, Step 4:** Added `cookie-parser`, `Session` table & migration `20261225122301_add_session_table`, `session.service.js` (hashed DB sessions, `HttpOnly` + `SameSite=Lax` + prod `Secure` cookie, reusable `requireAuth` guard), `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, and 6 passing tests (29/29 total tests passing).
 - [x] **Module 1, Step 5:** Added `PasswordResetToken` table & migration `20261226083428_add_password_reset_token`, 1-hour single-use hashed reset links, `POST /api/auth/forgot-password` (same safe reply), `POST /api/auth/reset-password` (updates password hash + deletes all old sessions in one transaction), and 5 passing tests (34/34 total tests passing).
+- [x] **Module 1, Step 6:** Added E.164 phone format validation (`E164_PHONE_REGEX`), optional `phoneNumber` on signup, protected `PATCH /api/auth/phone` (resets `phoneVerified` to `false` on change/clear, format-only check), backlog note for optional WhatsApp Business API / SMS OTP, and 4 passing tests (38/38 total tests passing).
 
 ## What is left in Module 1
 
-- [ ] **Step 6:** Phone number format validation (E.164)
+- [ ] **Module 1 gate:** User completes the manual checklist, answers the 2 questions, and confirms ready for Module 2.
 
 ## Active detours (`CHANGE:` bookmarks)
 
