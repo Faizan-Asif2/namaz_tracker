@@ -10,7 +10,7 @@ Let each user pick their location (browser GPS or manual city search), save thei
 - [x] **Step 2:** Save latitude, longitude and IANA time zone
 - [x] **Step 3:** Settings: calculation method and Asr school (Hanafi or Shafi)
 - [x] **Step 4:** Calculate start and end time of each prayer for any date
-- [ ] **Step 5:** Today screen with countdown to next prayer
+- [x] **Step 5:** Today screen with countdown to next prayer
 - [ ] **Step 6:** Tests for different countries, seasons, daylight saving, and high latitudes
 
 ## File list
@@ -18,7 +18,10 @@ Let each user pick their location (browser GPS or manual city search), save thei
 - `client/src/modules/location/locationService.js` — Browser geolocation wrapper (`getBrowserLocation`) and Open-Meteo city search helper (`searchCities`).
 - `client/src/modules/location/LocationPicker.jsx` — Accessible GPS + manual city search UI component.
 - `client/src/modules/location/LocationPicker.test.jsx` — React Testing Library tests with mocked GPS and mocked `fetch`.
-- `client/src/App.jsx` — Temporarily renders `<LocationPicker />` so Step 1 can be tested in the browser.
+- `client/src/App.jsx` — Renders the Arabic wordmark, `<TodayPrayerScreen />` once a location is picked, `<LocationPicker />`, and `<HealthStatus />`.
+- `client/src/modules/prayer/prayerTimeUtils.js` — Pure helpers (`addOneDay`, `getPrayerWindowStatus`, `findNextPrayer`, `formatCountdown`).
+- `client/src/modules/prayer/TodayPrayerScreen.jsx` — Next Prayer hero card with live countdown, 5 individual prayer cards with status badges, and date picker.
+- `client/src/modules/prayer/TodayPrayerScreen.test.jsx` — Fake-clock tests for midday status, ticking countdown, after-Isha rollover to tomorrow's Fajr, and `formatCountdown`.
 - `server/prisma/migrations/20261226091437_add_user_location/migration.sql` — Adds optional location columns to `User`.
 - `server/src/modules/prayer/prayer.validation.js` — Validates coordinates, real IANA time zones (built-in `Intl.DateTimeFormat`), label, and optional 2-letter `countryCode`.
 - `server/src/modules/prayer/prayer.routes.js` — Protected `GET` and `PUT /api/prayer/location` routes scoped to `req.user.id`.
@@ -85,3 +88,4 @@ Manually: run `npm --prefix client run dev` and open `http://localhost:5173`. Tr
 - Saving the IANA time zone (not a fixed offset like `+05:00`) keeps prayer times accurate even when a country switches Daylight Saving Time.
 - Resolving defaults dynamically with `getDefaultPrayerSettings(countryCode)` keeps `calculationMethod`/`asrSchool` flexible while preserving explicit user overrides.
 - `adhan`'s `SunnahTimes.middleOfTheNight` calculates Islamic midnight halfway between Maghrib and tomorrow's Fajr, while `HighLatitudeRule.recommended` keeps northern summer times valid.
+- Clearing `setInterval` inside `useEffect` stops timer leaks when a component unmounts, and fetching tomorrow's schedule keeps the after-Isha countdown accurate.
