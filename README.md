@@ -74,7 +74,7 @@ Real values live in `server/.env` (never committed). Safe placeholders are in `s
 | 1 | Accounts and verification | Complete | [01-auth](docs/modules/01-auth/README.md) |
 | 2 | Location and prayer times | Complete | [02-location-prayer-times](docs/modules/02-location-prayer-times/README.md) |
 | 3 | Prayer tracking | Complete | [03-prayer-tracking](docs/modules/03-prayer-tracking/README.md) |
-| 4 | Streaks | In progress (Step 1/6 done) | [04-streaks](docs/modules/04-streaks/README.md) |
+| 4 | Streaks | In progress (Step 2/6 done) | [04-streaks](docs/modules/04-streaks/README.md) |
 | 5 | Qibla | Not started | — |
 | 6 | Email notifications | Not started | — |
 | 7 | What makes our app different | Not started | — |

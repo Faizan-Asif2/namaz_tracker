@@ -40,7 +40,7 @@ Encourage gentle, consistent prayer habits with per-prayer streaks, a full-day s
 ## Completed steps
 
 - [x] **Step 1:** Write the streak rules in the README and get user approval
-- [ ] **Step 2:** Per-prayer streaks and a full-day streak
+- [x] **Step 2:** Per-prayer streaks and a full-day streak
 - [ ] **Step 3:** Excused mode (pauses streak, private to the user)
 - [ ] **Step 4:** One earned "streak freeze" per 30 complete days
 - [ ] **Step 5:** Qada is recorded but does not count as on time
@@ -49,6 +49,10 @@ Encourage gentle, consistent prayer habits with per-prayer streaks, a full-day s
 ## File list
 
 - `docs/modules/04-streaks/README.md` — Approved streak rules and Module 4 documentation.
+- `server/src/modules/streaks/streaks.service.js` — Pure calculation for 5 per-prayer streaks, full-day streak, today grace rule, excused pause, and gentle messages.
+- `server/src/modules/streaks/streaks.routes.js` — Protected `GET /api/streaks` endpoint scoped to `req.user.id`.
+- `server/src/modules/streaks/streaks.test.js` — Fake-clock tests for streaks, grace rule, gentle reset, `late`/`qada` exclusion, excused pause, auth, and isolation.
+- `server/src/app.js` — Mounts `streaksRoutes` at `/api/streaks`.
 
 ## Data flow
 
@@ -64,7 +68,9 @@ flowchart LR
 
 ## API endpoints
 
-None yet. (Streak endpoint comes in Step 2.)
+| Method | Path | Response | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/streaks` | `200 { today, perPrayer, fullDay }`, `401`, or `500` | Calculates per-prayer and full-day streaks from the logged-in user's records |
 
 ## Database tables
 
@@ -72,7 +78,10 @@ None added in Step 1. (Excused mode & freeze tracking will be added in Steps 3�
 
 ## How to test
 
-Step 1 is documentation only (no code behavior yet). Check that these rules match your expectations before we implement Step 2.
+```bash
+npm --prefix server test
+npm --prefix client test
+```
 
 ## Common errors
 

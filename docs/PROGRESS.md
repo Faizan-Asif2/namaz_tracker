@@ -3,8 +3,8 @@
 ## Current position
 
 - **Module:** 4 — Streaks
-- **Step:** 1 — Write and approve the streak rules
-- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 2)
+- **Step:** 2 — Per-prayer streaks and a full-day streak
+- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 3)
 
 ## What is done
 
@@ -31,10 +31,10 @@
 - [x] **Module 3, Step 4b:** Built Option B 52-week `YearlyHeatmap` component (month/weekday labels, legend, mobile horizontal scroll, keyboard-accessible squares, inline below-heatmap 5-prayer details panel, honest on-time summary) and 4 passing RTL tests (91/91 total tests passing).
 - [x] **Module 3, Step 5:** Added `isolation.test.js` proving spoofed `userId` and forged cookies cannot read or edit another user's prayers, excused records, location, settings, or phone across all 11 protected endpoints (96/96 total tests passing).
 - [x] **Module 4, Step 1:** Wrote and got approval for the gentle streak rules in `docs/modules/04-streaks/README.md` (only `on_time` counts, today grace rule, Isha anchored to start date, private excused pause, 1 freeze per 30 complete days, zero-shame messages).
+- [x] **Module 4, Step 2:** Added `streaks.service.js` (per-prayer + full-day streaks, today grace rule, excused pause, gentle messages), protected `GET /api/streaks`, and 5 passing fake-clock tests (101/101 total tests passing).
 
 ## What is left in Module 4
 
-- [ ] **Step 2:** Per-prayer streaks and a full-day streak
 - [ ] **Step 3:** Excused mode (pauses streak, private to the user)
 - [ ] **Step 4:** One earned "streak freeze" per 30 complete days
 - [ ] **Step 5:** Qada is recorded but does not count as on time

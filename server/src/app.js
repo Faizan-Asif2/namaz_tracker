@@ -4,6 +4,7 @@ import healthRoutes from './modules/health/health.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import prayerRoutes from './modules/prayer/prayer.routes.js';
 import trackingRoutes from './modules/tracking/tracking.routes.js';
+import streaksRoutes from './modules/streaks/streaks.routes.js';
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/prayer', prayerRoutes);
 app.use('/api/tracking', trackingRoutes);
+app.use('/api/streaks', streaksRoutes);
 
 // Return JSON instead of Express's default HTML page for unknown routes or methods.
 app.use((req, res) => {
