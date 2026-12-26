@@ -2,9 +2,9 @@
 
 ## Current position
 
-- **Module:** 3 — Prayer tracking
-- **Step:** 5 — A user can only read and change their own data
-- **Status:** Complete! Module 3 gate passed (waiting for `NEXT` to start Module 4, Step 1)
+- **Module:** 4 — Streaks
+- **Step:** 1 — Write and approve the streak rules
+- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 2)
 
 ## What is done
 
@@ -30,10 +30,15 @@
 - [x] **Module 3, Step 4a:** Added `buildHistoryDays` and protected `GET /api/tracking/history?from=&to=` (defaults to 365 days, max 366, separate counts, past `missed` vs future `not_due`, on-time heatmap `level` 0–4) with 4 passing tests (87/87 total tests passing).
 - [x] **Module 3, Step 4b:** Built Option B 52-week `YearlyHeatmap` component (month/weekday labels, legend, mobile horizontal scroll, keyboard-accessible squares, inline below-heatmap 5-prayer details panel, honest on-time summary) and 4 passing RTL tests (91/91 total tests passing).
 - [x] **Module 3, Step 5:** Added `isolation.test.js` proving spoofed `userId` and forged cookies cannot read or edit another user's prayers, excused records, location, settings, or phone across all 11 protected endpoints (96/96 total tests passing).
+- [x] **Module 4, Step 1:** Wrote and got approval for the gentle streak rules in `docs/modules/04-streaks/README.md` (only `on_time` counts, today grace rule, Isha anchored to start date, private excused pause, 1 freeze per 30 complete days, zero-shame messages).
 
-## What is left in Module 3
+## What is left in Module 4
 
-None — all 5 steps, all automated tests (96/96), manual UI checks, and understanding questions are complete!
+- [ ] **Step 2:** Per-prayer streaks and a full-day streak
+- [ ] **Step 3:** Excused mode (pauses streak, private to the user)
+- [ ] **Step 4:** One earned "streak freeze" per 30 complete days
+- [ ] **Step 5:** Qada is recorded but does not count as on time
+- [ ] **Step 6:** Tests for midnight, Isha after midnight, and time zone changes
 
 ## Active detours (`CHANGE:` bookmarks)
 
