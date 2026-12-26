@@ -37,6 +37,7 @@ model User {
   emailTokens   EmailVerificationToken[]
   sessions            Session[]
   passwordResetTokens PasswordResetToken[]
+  prayerLogs          PrayerLog[]
 }
 
 // Stores hashed one-time links for verifying a user's email address.
@@ -72,4 +73,36 @@ model PasswordResetToken {
   expiresAt DateTime
   usedAt    DateTime?
   createdAt DateTime  @default(now())
+}
+
+enum PrayerName {
+  fajr
+  dhuhr
+  asr
+  maghrib
+  isha
+}
+
+// `missed` is intentionally NOT stored here — it is calculated on read when a
+// prayer's window has ended and no row exists for it.
+enum PrayerStatus {
+  on_time
+  late
+  qada
+  excused
+}
+
+// One row per user, local calendar date ("YYYY-MM-DD"), and prayer.
+model PrayerLog {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String
+  prayer    PrayerName
+  status    PrayerStatus
+  markedAt  DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([userId, date, prayer])
+  @@index([userId, date])
 }
