@@ -48,3 +48,91 @@ export function buildDaySummary(prayers) {
 
   return summary;
 }
+
+const ORDERED_PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+export function shiftDateString(dateString, offsetDays) {
+  const [year, month, day] = dateString.split('-').map(Number);
+  const next = new Date(Date.UTC(year, month - 1, day + offsetDays));
+  const y = next.getUTCFullYear();
+  const m = String(next.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(next.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function daysBetweenInclusive(from, to) {
+  const [fy, fm, fd] = from.split('-').map(Number);
+  const [ty, tm, td] = to.split('-').map(Number);
+  const start = Date.UTC(fy, fm - 1, fd);
+  const end = Date.UTC(ty, tm - 1, td);
+  return Math.round((end - start) / (24 * 60 * 60 * 1000)) + 1;
+}
+
+// Heatmap intensity (0-4) strictly reflects on-time completions (never qada or excused).
+function getOnTimeLevel(onTimeCount) {
+  if (onTimeCount >= 5) return 4;
+  if (onTimeCount === 4) return 3;
+  if (onTimeCount === 3) return 2;
+  if (onTimeCount >= 1) return 1;
+  return 0;
+}
+
+// Build one complete day summary for every calendar date between `from` and `to`.
+export function buildHistoryDays({ from, to, logs, todayInZone }) {
+  const byDate = new Map();
+  for (const log of logs) {
+    if (!byDate.has(log.date)) {
+      byDate.set(log.date, new Map());
+    }
+    byDate.get(log.date).set(log.prayer, log.status);
+  }
+
+  const totalDays = daysBetweenInclusive(from, to);
+  const days = [];
+
+  for (let i = 0; i < totalDays; i += 1) {
+    const date = shiftDateString(from, i);
+    const savedForDay = byDate.get(date) || new Map();
+
+    const prayers = {};
+    const counts = {
+      onTime: 0,
+      late: 0,
+      qada: 0,
+      excused: 0,
+      missed: 0,
+      notDue: 0,
+      pending: 0,
+    };
+
+    for (const prayer of ORDERED_PRAYERS) {
+      const savedStatus = savedForDay.get(prayer);
+      if (savedStatus) {
+        prayers[prayer] = savedStatus;
+        if (savedStatus === 'on_time') counts.onTime += 1;
+        else if (savedStatus === 'late') counts.late += 1;
+        else if (savedStatus === 'qada') counts.qada += 1;
+        else if (savedStatus === 'excused') counts.excused += 1;
+      } else if (date < todayInZone) {
+        prayers[prayer] = 'missed';
+        counts.missed += 1;
+      } else if (date > todayInZone) {
+        // Never mark a future day's prayer as missed.
+        prayers[prayer] = 'not_due';
+        counts.notDue += 1;
+      } else {
+        prayers[prayer] = 'pending';
+        counts.pending += 1;
+      }
+    }
+
+    days.push({
+      date,
+      prayers,
+      ...counts,
+      level: getOnTimeLevel(counts.onTime),
+    });
+  }
+
+  return days;
+}

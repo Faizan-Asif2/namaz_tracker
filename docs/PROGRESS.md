@@ -3,8 +3,8 @@
 ## Current position
 
 - **Module:** 3 — Prayer tracking
-- **Step:** 3 — Undo a wrong mark
-- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 4)
+- **Step:** 4a — History calendar backend API (`GET /api/tracking/history`)
+- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 4b: yearly heatmap UI)
 
 ## What is done
 
@@ -27,11 +27,12 @@
 - [x] **Module 3, Step 1:** Added `PrayerName` & `PrayerStatus` enums (`missed` intentionally not stored) and `PrayerLog` table via migration `20261226095628_add_prayer_log_table` with `@@unique([userId, date, prayer])`, Module 3 README, and 5 passing tests (74/74 total tests passing).
 - [x] **Module 3, Step 2:** Added `tracking.service.js` (`resolveDisplayStatus`, `buildDaySummary`), protected `GET /api/tracking/day` & `PUT /api/tracking/logs` (`upsert`, blocks future dates & `'missed'`), and 5 passing fake-clock tests (79/79 total tests passing).
 - [x] **Module 3, Step 3:** Added protected `DELETE /api/tracking/logs/:date/:prayer` (`deleteMany` scoped to `req.user.id`, safe `404` on repeat/missing) and 4 passing tests (83/83 total tests passing).
+- [x] **Module 3, Step 4a:** Added `buildHistoryDays` and protected `GET /api/tracking/history?from=&to=` (defaults to 365 days, max 366, separate counts, past `missed` vs future `not_due`, on-time heatmap `level` 0–4) with 4 passing tests (87/87 total tests passing).
 
 ## What is left in Module 3
 
-- [ ] **Step 4:** History calendar
-- [ ] **Step 5:** A user can only read and change their own data
+- [ ] **Step 4b:** Yearly prayer contribution heatmap UI component (Option B Section 8.4)
+- [ ] **Step 5:** A user can only read and change their own data (audit & cross-endpoint isolation test)
 
 ## Active detours (`CHANGE:` bookmarks)
 

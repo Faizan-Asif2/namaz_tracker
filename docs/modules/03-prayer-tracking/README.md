@@ -9,7 +9,8 @@ Let each user record their 5 daily prayers as `on_time`, `late`, `qada`, or `exc
 - [x] **Step 1:** Prayer log table (`PrayerLog` model and Prisma migration)
 - [x] **Step 2:** Mark as on time, late, qada, or excused (unmarked past shows as missed)
 - [x] **Step 3:** Undo a wrong mark
-- [ ] **Step 4:** History calendar
+- [x] **Step 4a:** History calendar backend API (`GET /api/tracking/history`)
+- [ ] **Step 4b:** Yearly prayer contribution heatmap UI (Option B Section 8.4)
 - [ ] **Step 5:** A user can only read and change their own data
 
 ## File list
@@ -21,6 +22,7 @@ Let each user record their 5 daily prayers as `on_time`, `late`, `qada`, or `exc
 - `server/src/modules/tracking/tracking.routes.js` — Protected `GET /api/tracking/day` and `PUT /api/tracking/logs` (`upsert`, rejects future dates & `'missed'`).
 - `server/src/modules/tracking/tracking.test.js` — Fake-clock tests for upsert, derived statuses, summary counts, validation, auth, and user isolation.
 - `server/src/modules/tracking/undo.test.js` — Tests undoing marks, repeat undo `404`, invalid params `400`, auth `401`, and user isolation.
+- `server/src/modules/tracking/history.test.js` — Tests date ranges, separate counts, past `missed` vs future `not_due`, 365-day default, invalid ranges, auth, and isolation.
 - `server/src/app.js` — Mounts `trackingRoutes` at `/api/tracking`.
 
 ## Data flow
@@ -39,6 +41,7 @@ flowchart LR
 | `GET` | `/api/tracking/day?date=YYYY-MM-DD` | `200 { date, prayers, summary }`, `400`, `401`, or `500` | Combines calculated windows with user's marks; derives `missed`/`due`/`upcoming` |
 | `PUT` | `/api/tracking/logs` | `200 { log }`, `400`, `401`, or `500` | Upserts `on_time`, `late`, `qada`, or `excused` for the logged-in user (no future dates) |
 | `DELETE` | `/api/tracking/logs/:date/:prayer` | `200`, `400`, `401`, `404`, or `500` | Undoes a wrong mark for the logged-in user only |
+| `GET` | `/api/tracking/history?from=&to=` | `200 { from, to, timeZone, days }`, `400`, `401`, or `500` | Per-day 5-prayer history (default 365 days, max 366) with on-time heatmap level `0–4` |
 
 ## Database tables
 

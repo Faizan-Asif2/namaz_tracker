@@ -8,7 +8,13 @@ import {
   getTodayDateString,
   parseDateString,
 } from '../prayer/prayerTimes.service.js';
-import { buildDaySummary, resolveDisplayStatus } from './tracking.service.js';
+import {
+  buildDaySummary,
+  buildHistoryDays,
+  daysBetweenInclusive,
+  resolveDisplayStatus,
+  shiftDateString,
+} from './tracking.service.js';
 
 const router = Router();
 
@@ -183,6 +189,62 @@ router.delete('/logs/:date/:prayer', requireAuth, async (req, res) => {
   } catch (error) {
     console.error('Failed to undo prayer mark:', error.message);
     return res.status(500).json({ error: 'Could not undo prayer mark right now' });
+  }
+});
+
+const MAX_HISTORY_DAYS = 366;
+
+// Mounted at GET /api/tracking/history?from=YYYY-MM-DD&to=YYYY-MM-DD
+router.get('/history', requireAuth, async (req, res) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: { timeZone: true },
+    });
+
+    const timeZone = user?.timeZone || 'UTC';
+    const todayInZone = getTodayDateString(timeZone);
+
+    const to =
+      typeof req.query.to === 'string' && req.query.to.trim()
+        ? req.query.to.trim()
+        : todayInZone;
+    const from =
+      typeof req.query.from === 'string' && req.query.from.trim()
+        ? req.query.from.trim()
+        : shiftDateString(to, -364);
+
+    if (!parseDateString(from) || !parseDateString(to)) {
+      return res.status(400).json({
+        error: 'Please provide valid from and to dates in YYYY-MM-DD format',
+      });
+    }
+
+    if (from > to) {
+      return res.status(400).json({
+        error: 'The "from" date must be on or before the "to" date',
+      });
+    }
+
+    if (daysBetweenInclusive(from, to) > MAX_HISTORY_DAYS) {
+      return res.status(400).json({
+        error: 'Date range cannot exceed 366 days',
+      });
+    }
+
+    const logs = await prisma.prayerLog.findMany({
+      where: {
+        userId: req.user.id,
+        date: { gte: from, lte: to },
+      },
+    });
+
+    const days = buildHistoryDays({ from, to, logs, todayInZone });
+
+    return res.status(200).json({ from, to, timeZone, days });
+  } catch (error) {
+    console.error('Failed to load prayer history:', error.message);
+    return res.status(500).json({ error: 'Could not load prayer history right now' });
   }
 });
 
