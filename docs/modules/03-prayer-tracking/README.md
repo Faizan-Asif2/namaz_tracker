@@ -11,7 +11,7 @@ Let each user record their 5 daily prayers as `on_time`, `late`, `qada`, or `exc
 - [x] **Step 3:** Undo a wrong mark
 - [x] **Step 4a:** History calendar backend API (`GET /api/tracking/history`)
 - [x] **Step 4b:** Yearly prayer contribution heatmap UI (Option B Section 8.4)
-- [ ] **Step 5:** A user can only read and change their own data
+- [x] **Step 5:** A user can only read and change their own data
 
 ## File list
 
@@ -28,6 +28,7 @@ Let each user record their 5 daily prayers as `on_time`, `late`, `qada`, or `exc
 - `client/src/modules/tracking/YearlyHeatmap.jsx` — Accessible 52-week contribution heatmap with legend and click-to-expand inline details panel below the grid (no modal/drawer).
 - `client/src/modules/tracking/YearlyHeatmap.test.jsx` — RTL tests for grid/legend, inline panel, separate summary wording, future `Not yet due`, and Enter key access.
 - `client/src/App.jsx` — Loads real `/api/tracking/history` when logged in or clearly badged preview while logged out.
+- `server/src/modules/tracking/isolation.test.js` — Cross-user IDOR and forged-cookie security tests across all 11 protected endpoints.
 
 ## Data flow
 

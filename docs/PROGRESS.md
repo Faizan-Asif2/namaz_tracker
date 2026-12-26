@@ -3,8 +3,8 @@
 ## Current position
 
 - **Module:** 3 — Prayer tracking
-- **Step:** 4b — Yearly prayer contribution heatmap UI (Option B Section 8.4)
-- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 5)
+- **Step:** 5 — A user can only read and change their own data
+- **Status:** Complete — waiting for Module 3 manual checklist, understanding answers, and `NEXT` to start Module 4
 
 ## What is done
 
@@ -29,10 +29,11 @@
 - [x] **Module 3, Step 3:** Added protected `DELETE /api/tracking/logs/:date/:prayer` (`deleteMany` scoped to `req.user.id`, safe `404` on repeat/missing) and 4 passing tests (83/83 total tests passing).
 - [x] **Module 3, Step 4a:** Added `buildHistoryDays` and protected `GET /api/tracking/history?from=&to=` (defaults to 365 days, max 366, separate counts, past `missed` vs future `not_due`, on-time heatmap `level` 0–4) with 4 passing tests (87/87 total tests passing).
 - [x] **Module 3, Step 4b:** Built Option B 52-week `YearlyHeatmap` component (month/weekday labels, legend, mobile horizontal scroll, keyboard-accessible squares, inline below-heatmap 5-prayer details panel, honest on-time summary) and 4 passing RTL tests (91/91 total tests passing).
+- [x] **Module 3, Step 5:** Added `isolation.test.js` proving spoofed `userId` and forged cookies cannot read or edit another user's prayers, excused records, location, settings, or phone across all 11 protected endpoints (96/96 total tests passing).
 
 ## What is left in Module 3
 
-- [ ] **Step 5:** A user can only read and change their own data (audit & cross-endpoint isolation test)
+- [ ] **Module 3 gate:** User completes the manual UI checklist, answers the 2 questions, and confirms ready for Module 4.
 
 ## Active detours (`CHANGE:` bookmarks)
 
