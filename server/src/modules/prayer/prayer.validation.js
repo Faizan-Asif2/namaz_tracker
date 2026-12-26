@@ -1,5 +1,41 @@
 import { z } from 'zod';
 
+// Supported calculation methods matching the `adhan` library names.
+export const CALCULATION_METHODS = [
+  'Karachi',
+  'MuslimWorldLeague',
+  'ISNA',
+  'Egyptian',
+  'UmmAlQura',
+  'Dubai',
+  'MoonsightingCommittee',
+  'Kuwait',
+  'Qatar',
+  'Singapore',
+  'Tehran',
+  'Turkey',
+];
+
+export const ASR_SCHOOLS = ['Hanafi', 'Shafi'];
+export const ISHA_END_PREFERENCES = ['midnight', 'fajr'];
+
+export const ISHA_END_EXPLANATION = {
+  midnight:
+    'Islamic midnight is halfway between Maghrib (sunset) and the next Fajr. Many scholars recommend praying Isha before this time, so we remind you before Islamic midnight by default.',
+  fajr:
+    'Fajr is the outer end limit for Isha prayer. Choose this if you prefer reminders based on the final boundary before morning prayer begins.',
+};
+
+// Pakistan defaults to Karachi method and Hanafi Asr school; users can always change both.
+export function getDefaultPrayerSettings(countryCode) {
+  const isPakistan = typeof countryCode === 'string' && countryCode.toUpperCase() === 'PK';
+  return {
+    calculationMethod: isPakistan ? 'Karachi' : 'MuslimWorldLeague',
+    asrSchool: isPakistan ? 'Hanafi' : 'Shafi',
+    ishaEndPreference: 'midnight',
+  };
+}
+
 // Built-in check: throws a RangeError if the IANA time zone name is not real.
 export function isValidTimeZone(timeZone) {
   if (typeof timeZone !== 'string' || timeZone.trim().length === 0) {
@@ -42,4 +78,16 @@ export const locationSchema = z.object({
     .regex(/^[A-Z]{2}$/, 'Country code must be 2 letters, e.g. PK')
     .optional()
     .nullable(),
+});
+
+export const settingsSchema = z.object({
+  calculationMethod: z.enum(CALCULATION_METHODS, {
+    errorMap: () => ({ message: 'Please choose a supported calculation method' }),
+  }),
+  asrSchool: z.enum(ASR_SCHOOLS, {
+    errorMap: () => ({ message: 'Asr school must be Hanafi or Shafi' }),
+  }),
+  ishaEndPreference: z.enum(ISHA_END_PREFERENCES, {
+    errorMap: () => ({ message: 'Isha end preference must be midnight or fajr' }),
+  }),
 });

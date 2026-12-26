@@ -8,7 +8,7 @@ Let each user pick their location (browser GPS or manual city search), save thei
 
 - [x] **Step 1:** Get location from the browser, with manual city search as fallback
 - [x] **Step 2:** Save latitude, longitude and IANA time zone
-- [ ] **Step 3:** Settings: calculation method and Asr school (Hanafi or Shafi)
+- [x] **Step 3:** Settings: calculation method and Asr school (Hanafi or Shafi)
 - [ ] **Step 4:** Calculate start and end time of each prayer for any date
 - [ ] **Step 5:** Today screen with countdown to next prayer
 - [ ] **Step 6:** Tests for different countries, seasons, daylight saving, and high latitudes
@@ -23,6 +23,8 @@ Let each user pick their location (browser GPS or manual city search), save thei
 - `server/src/modules/prayer/prayer.validation.js` — Validates coordinates, real IANA time zones (built-in `Intl.DateTimeFormat`), label, and optional 2-letter `countryCode`.
 - `server/src/modules/prayer/prayer.routes.js` — Protected `GET` and `PUT /api/prayer/location` routes scoped to `req.user.id`.
 - `server/src/modules/prayer/location.test.js` — Tests saving/reading location, invalid coords, fake time zone, auth & user isolation, and boundary values.
+- `server/prisma/migrations/20261226092302_add_prayer_settings/migration.sql` — Adds `calculationMethod`, `asrSchool`, and `ishaEndPreference` to `User`.
+- `server/src/modules/prayer/settings.test.js` — Tests Pakistan/non-Pakistan defaults, custom overrides, invalid values, auth & isolation, and Isha explanation.
 - `server/src/app.js` — Mounts `prayerRoutes` at `/api/prayer`.
 
 ## Data flow
@@ -41,6 +43,8 @@ flowchart LR
 | --- | --- | --- | --- |
 | `GET` | `/api/prayer/location` | `200 { location }`, `401`, or `500` | Returns only the logged-in user's saved location |
 | `PUT` | `/api/prayer/location` | `200 { location }`, `400`, `401`, or `500` | Validates and saves coordinates, IANA time zone, label, and optional country code |
+| `GET` | `/api/prayer/settings` | `200 { settings, options, explanations }`, `401`, or `500` | Returns saved settings or country-aware defaults (Pakistan: `Karachi` + `Hanafi`) |
+| `PUT` | `/api/prayer/settings` | `200 { settings }`, `400`, `401`, or `500` | Validates and saves calculation method, Asr school, and Isha end preference |
 
 ## Database tables
 
@@ -50,6 +54,9 @@ Added 5 optional columns to `User`:
 - `timeZone` (`String?`, valid IANA name)
 - `locationLabel` (`String?`)
 - `countryCode` (`String?`, 2-letter uppercase code)
+- `calculationMethod` (`String?`, defaults to `Karachi` for `PK`, `MuslimWorldLeague` elsewhere)
+- `asrSchool` (`String?`, defaults to `Hanafi` for `PK`, `Shafi` elsewhere)
+- `ishaEndPreference` (`String`, default `"midnight"`)
 
 ## How to test
 
@@ -72,3 +79,4 @@ Manually: run `npm --prefix client run dev` and open `http://localhost:5173`. Tr
 - Mocking `navigator.geolocation` and `fetch` in tests keeps them fast, reliable, and offline-friendly.
 - JavaScript's built-in `Intl.DateTimeFormat(undefined, { timeZone })` validates real IANA time zone names with zero extra packages.
 - Saving the IANA time zone (not a fixed offset like `+05:00`) keeps prayer times accurate even when a country switches Daylight Saving Time.
+- Resolving defaults dynamically with `getDefaultPrayerSettings(countryCode)` keeps `calculationMethod`/`asrSchool` flexible while preserving explicit user overrides.
