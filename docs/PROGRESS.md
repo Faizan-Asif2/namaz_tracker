@@ -2,9 +2,9 @@
 
 ## Current position
 
-- **Module:** 2 — Location and prayer times
-- **Step:** 6 — Tests for different countries, seasons, daylight saving, and high latitudes
-- **Status:** Complete! Module 2 gate passed (waiting for `NEXT` to start Module 3, Step 1)
+- **Module:** 3 — Prayer tracking
+- **Step:** 1 — Prayer log table (one row per user, date, prayer)
+- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 2)
 
 ## What is done
 
@@ -24,10 +24,14 @@
 - [x] **Module 2, Step 4:** Installed `adhan`, added `prayerTimes.service.js` (exact start/end rules, Islamic midnight vs Fajr, high-latitude rule, Hijri date), `GET /api/prayer/times`, public `GET /api/prayer/preview`, UI date picker + 5-prayer preview table in `App.jsx`, and 5 passing tests (59/59 total tests passing).
 - [x] **Module 2, Step 5:** Built Option B–inspired `TodayPrayerScreen` with live 1-second countdown (switches to tomorrow's real Fajr after Isha), 5 individual prayer cards with text+icon status badges (`Now`/`Upcoming`/`Ended`), date picker, and 4 passing fake-clock tests (63/63 total tests passing).
 - [x] **Module 2, Step 6:** Added `prayerTimes.edgeCases.test.js` covering Makkah/New York/Tokyo/Sydney, Northern vs Southern hemisphere seasons, London spring-forward & New York fall-back DST, Oslo & Reykjavik high latitudes, leap days, and New Year rollover (69/69 total tests passing).
+- [x] **Module 3, Step 1:** Added `PrayerName` & `PrayerStatus` enums (`missed` intentionally not stored) and `PrayerLog` table via migration `20261226095628_add_prayer_log_table` with `@@unique([userId, date, prayer])`, Module 3 README, and 5 passing tests (74/74 total tests passing).
 
-## What is left in Module 2
+## What is left in Module 3
 
-None — all 6 steps, all automated tests (69/69), manual UI checks, and understanding questions are complete!
+- [ ] **Step 2:** Mark as on time, late, qada, or excused (unmarked past shows as missed)
+- [ ] **Step 3:** Undo a wrong mark
+- [ ] **Step 4:** History calendar
+- [ ] **Step 5:** A user can only read and change their own data
 
 ## Active detours (`CHANGE:` bookmarks)
 
