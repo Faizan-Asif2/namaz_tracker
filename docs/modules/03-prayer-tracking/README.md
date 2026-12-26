@@ -8,7 +8,7 @@ Let each user record their 5 daily prayers as `on_time`, `late`, `qada`, or `exc
 
 - [x] **Step 1:** Prayer log table (`PrayerLog` model and Prisma migration)
 - [x] **Step 2:** Mark as on time, late, qada, or excused (unmarked past shows as missed)
-- [ ] **Step 3:** Undo a wrong mark
+- [x] **Step 3:** Undo a wrong mark
 - [ ] **Step 4:** History calendar
 - [ ] **Step 5:** A user can only read and change their own data
 
@@ -20,6 +20,7 @@ Let each user record their 5 daily prayers as `on_time`, `late`, `qada`, or `exc
 - `server/src/modules/tracking/tracking.service.js` — Pure helpers `resolveDisplayStatus` (derives `missed`/`due`/`upcoming`) and `buildDaySummary`.
 - `server/src/modules/tracking/tracking.routes.js` — Protected `GET /api/tracking/day` and `PUT /api/tracking/logs` (`upsert`, rejects future dates & `'missed'`).
 - `server/src/modules/tracking/tracking.test.js` — Fake-clock tests for upsert, derived statuses, summary counts, validation, auth, and user isolation.
+- `server/src/modules/tracking/undo.test.js` — Tests undoing marks, repeat undo `404`, invalid params `400`, auth `401`, and user isolation.
 - `server/src/app.js` — Mounts `trackingRoutes` at `/api/tracking`.
 
 ## Data flow
@@ -37,6 +38,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | `GET` | `/api/tracking/day?date=YYYY-MM-DD` | `200 { date, prayers, summary }`, `400`, `401`, or `500` | Combines calculated windows with user's marks; derives `missed`/`due`/`upcoming` |
 | `PUT` | `/api/tracking/logs` | `200 { log }`, `400`, `401`, or `500` | Upserts `on_time`, `late`, `qada`, or `excused` for the logged-in user (no future dates) |
+| `DELETE` | `/api/tracking/logs/:date/:prayer` | `200`, `400`, `401`, `404`, or `500` | Undoes a wrong mark for the logged-in user only |
 
 ## Database tables
 
@@ -69,3 +71,4 @@ npm --prefix client test
 - `@@unique([userId, date, prayer])` lets PostgreSQL itself guarantee one record per prayer per day.
 - Using Prisma `upsert` means changing a prayer's status cleanly updates the same row without throwing duplicate errors.
 - Deriving `missed`, `due`, and `upcoming` on read guarantees future prayers are never shown as missed.
+- Using `deleteMany` scoped to `userId: req.user.id` guarantees one user can never delete another user's mark and handles double-clicks cleanly with `404`.

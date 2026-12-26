@@ -3,8 +3,8 @@
 ## Current position
 
 - **Module:** 3 — Prayer tracking
-- **Step:** 2 — Mark as on time, late, qada, or excused (unmarked past shows as missed)
-- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 3)
+- **Step:** 3 — Undo a wrong mark
+- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 4)
 
 ## What is done
 
@@ -26,10 +26,10 @@
 - [x] **Module 2, Step 6:** Added `prayerTimes.edgeCases.test.js` covering Makkah/New York/Tokyo/Sydney, Northern vs Southern hemisphere seasons, London spring-forward & New York fall-back DST, Oslo & Reykjavik high latitudes, leap days, and New Year rollover (69/69 total tests passing).
 - [x] **Module 3, Step 1:** Added `PrayerName` & `PrayerStatus` enums (`missed` intentionally not stored) and `PrayerLog` table via migration `20261226095628_add_prayer_log_table` with `@@unique([userId, date, prayer])`, Module 3 README, and 5 passing tests (74/74 total tests passing).
 - [x] **Module 3, Step 2:** Added `tracking.service.js` (`resolveDisplayStatus`, `buildDaySummary`), protected `GET /api/tracking/day` & `PUT /api/tracking/logs` (`upsert`, blocks future dates & `'missed'`), and 5 passing fake-clock tests (79/79 total tests passing).
+- [x] **Module 3, Step 3:** Added protected `DELETE /api/tracking/logs/:date/:prayer` (`deleteMany` scoped to `req.user.id`, safe `404` on repeat/missing) and 4 passing tests (83/83 total tests passing).
 
 ## What is left in Module 3
 
-- [ ] **Step 3:** Undo a wrong mark
 - [ ] **Step 4:** History calendar
 - [ ] **Step 5:** A user can only read and change their own data
 

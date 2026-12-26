@@ -149,4 +149,41 @@ router.put('/logs', requireAuth, async (req, res) => {
   }
 });
 
+// Mounted at DELETE /api/tracking/logs/:date/:prayer — undo a wrong mark.
+router.delete('/logs/:date/:prayer', requireAuth, async (req, res) => {
+  const { date, prayer } = req.params;
+
+  if (!parseDateString(date) || !PRAYER_NAMES.includes(prayer)) {
+    return res.status(400).json({
+      error: 'Please provide a valid date (YYYY-MM-DD) and prayer name',
+    });
+  }
+
+  try {
+    // Scope deleteMany to req.user.id so nobody can delete another user's mark.
+    const result = await prisma.prayerLog.deleteMany({
+      where: {
+        userId: req.user.id,
+        date,
+        prayer,
+      },
+    });
+
+    if (result.count === 0) {
+      return res.status(404).json({
+        error: 'No saved mark found for that prayer',
+      });
+    }
+
+    return res.status(200).json({
+      message: 'Prayer mark undone',
+      date,
+      prayer,
+    });
+  } catch (error) {
+    console.error('Failed to undo prayer mark:', error.message);
+    return res.status(500).json({ error: 'Could not undo prayer mark right now' });
+  }
+});
+
 export default router;
