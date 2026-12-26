@@ -1,0 +1,152 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import prisma from '../../db/prisma.js';
+import { requireAuth } from '../auth/session.service.js';
+import { getDefaultPrayerSettings } from '../prayer/prayer.validation.js';
+import {
+  calculatePrayerTimes,
+  getTodayDateString,
+  parseDateString,
+} from '../prayer/prayerTimes.service.js';
+import { buildDaySummary, resolveDisplayStatus } from './tracking.service.js';
+
+const router = Router();
+
+const PRAYER_NAMES = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+// `missed` is intentionally excluded because it is calculated on read, never saved.
+const MARKABLE_STATUSES = ['on_time', 'late', 'qada', 'excused'];
+
+const markPrayerSchema = z.object({
+  date: z
+    .string({ required_error: 'Date is required' })
+    .trim()
+    .refine((value) => parseDateString(value) !== null, 'Date must be valid YYYY-MM-DD'),
+  prayer: z.enum(PRAYER_NAMES, {
+    errorMap: () => ({ message: 'Prayer must be fajr, dhuhr, asr, maghrib, or isha' }),
+  }),
+  status: z.enum(MARKABLE_STATUSES, {
+    errorMap: () => ({ message: 'Status must be on_time, late, qada, or excused' }),
+  }),
+});
+
+const userPrayerProfileSelect = {
+  latitude: true,
+  longitude: true,
+  timeZone: true,
+  countryCode: true,
+  calculationMethod: true,
+  asrSchool: true,
+  ishaEndPreference: true,
+};
+
+// Mounted at GET /api/tracking/day?date=YYYY-MM-DD
+router.get('/day', requireAuth, async (req, res) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: userPrayerProfileSelect,
+    });
+
+    if (user.latitude === null || user.longitude === null || !user.timeZone) {
+      return res.status(400).json({
+        error: 'Please save your location before tracking prayers',
+      });
+    }
+
+    const dateString =
+      typeof req.query.date === 'string' && req.query.date.trim()
+        ? req.query.date.trim()
+        : getTodayDateString(user.timeZone);
+
+    if (!parseDateString(dateString)) {
+      return res.status(400).json({
+        error: 'Please provide a valid date in YYYY-MM-DD format',
+      });
+    }
+
+    const defaults = getDefaultPrayerSettings(user.countryCode);
+    const schedule = calculatePrayerTimes({
+      latitude: user.latitude,
+      longitude: user.longitude,
+      timeZone: user.timeZone,
+      dateString,
+      calculationMethod: user.calculationMethod || defaults.calculationMethod,
+      asrSchool: user.asrSchool || defaults.asrSchool,
+      ishaEndPreference: user.ishaEndPreference || defaults.ishaEndPreference,
+    });
+
+    const logs = await prisma.prayerLog.findMany({
+      where: { userId: req.user.id, date: dateString },
+    });
+    const logsByPrayer = new Map(logs.map((row) => [row.prayer, row]));
+    const nowMs = Date.now();
+
+    const prayers = schedule.prayers.map((window) => ({
+      ...window,
+      ...resolveDisplayStatus(window, logsByPrayer.get(window.key), nowMs),
+    }));
+
+    return res.status(200).json({
+      date: dateString,
+      hijriDate: schedule.hijriDate,
+      timeZone: user.timeZone,
+      prayers,
+      summary: buildDaySummary(prayers),
+    });
+  } catch (error) {
+    console.error('Failed to load tracked day:', error.message);
+    return res.status(500).json({ error: 'Could not load prayer records right now' });
+  }
+});
+
+// Mounted at PUT /api/tracking/logs — creates or updates the user's single row for a prayer.
+router.put('/logs', requireAuth, async (req, res) => {
+  const parsed = markPrayerSchema.safeParse(req.body ?? {});
+
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: 'Please check your prayer record details',
+      details: parsed.error.flatten().fieldErrors,
+    });
+  }
+
+  const { date, prayer, status } = parsed.data;
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: { timeZone: true },
+    });
+
+    const todayInZone = getTodayDateString(user?.timeZone || 'UTC');
+    if (date > todayInZone) {
+      return res.status(400).json({
+        error: 'Cannot mark prayers for a future date',
+      });
+    }
+
+    const log = await prisma.prayerLog.upsert({
+      where: {
+        userId_date_prayer: {
+          userId: req.user.id,
+          date,
+          prayer,
+        },
+      },
+      update: { status },
+      create: {
+        userId: req.user.id,
+        date,
+        prayer,
+        status,
+      },
+    });
+
+    return res.status(200).json({ log });
+  } catch (error) {
+    console.error('Failed to mark prayer:', error.message);
+    return res.status(500).json({ error: 'Could not save prayer record right now' });
+  }
+});
+
+export default router;

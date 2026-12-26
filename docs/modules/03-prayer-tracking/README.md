@@ -7,7 +7,7 @@ Let each user record their 5 daily prayers as `on_time`, `late`, `qada`, or `exc
 ## Completed steps
 
 - [x] **Step 1:** Prayer log table (`PrayerLog` model and Prisma migration)
-- [ ] **Step 2:** Mark as on time, late, qada, or excused (unmarked past shows as missed)
+- [x] **Step 2:** Mark as on time, late, qada, or excused (unmarked past shows as missed)
 - [ ] **Step 3:** Undo a wrong mark
 - [ ] **Step 4:** History calendar
 - [ ] **Step 5:** A user can only read and change their own data
@@ -17,6 +17,10 @@ Let each user record their 5 daily prayers as `on_time`, `late`, `qada`, or `exc
 - `server/prisma/schema.prisma` — Defines `PrayerName`, `PrayerStatus`, and `PrayerLog` with `@@unique([userId, date, prayer])`.
 - `server/prisma/migrations/20261226095628_add_prayer_log_table/migration.sql` — SQL migration creating the enums and `PrayerLog` table.
 - `server/src/modules/tracking/prayerLog.model.test.js` — Real PostgreSQL tests for defaults, uniqueness, enums, and cascade delete.
+- `server/src/modules/tracking/tracking.service.js` — Pure helpers `resolveDisplayStatus` (derives `missed`/`due`/`upcoming`) and `buildDaySummary`.
+- `server/src/modules/tracking/tracking.routes.js` — Protected `GET /api/tracking/day` and `PUT /api/tracking/logs` (`upsert`, rejects future dates & `'missed'`).
+- `server/src/modules/tracking/tracking.test.js` — Fake-clock tests for upsert, derived statuses, summary counts, validation, auth, and user isolation.
+- `server/src/app.js` — Mounts `trackingRoutes` at `/api/tracking`.
 
 ## Data flow
 
@@ -29,7 +33,10 @@ flowchart LR
 
 ## API endpoints
 
-None yet. (Marking and reading daily status endpoints come in Step 2.)
+| Method | Path | Response | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/tracking/day?date=YYYY-MM-DD` | `200 { date, prayers, summary }`, `400`, `401`, or `500` | Combines calculated windows with user's marks; derives `missed`/`due`/`upcoming` |
+| `PUT` | `/api/tracking/logs` | `200 { log }`, `400`, `401`, or `500` | Upserts `on_time`, `late`, `qada`, or `excused` for the logged-in user (no future dates) |
 
 ## Database tables
 
@@ -60,3 +67,5 @@ npm --prefix client test
 - Keeping `missed` out of the database avoids fake rows for future or forgotten days.
 - Storing `date` as a `"YYYY-MM-DD"` string in the user's own time zone prevents UTC midnight from shifting a prayer onto the wrong calendar day.
 - `@@unique([userId, date, prayer])` lets PostgreSQL itself guarantee one record per prayer per day.
+- Using Prisma `upsert` means changing a prayer's status cleanly updates the same row without throwing duplicate errors.
+- Deriving `missed`, `due`, and `upcoming` on read guarantees future prayers are never shown as missed.

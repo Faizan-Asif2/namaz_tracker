@@ -3,8 +3,8 @@
 ## Current position
 
 - **Module:** 3 — Prayer tracking
-- **Step:** 1 — Prayer log table (one row per user, date, prayer)
-- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 2)
+- **Step:** 2 — Mark as on time, late, qada, or excused (unmarked past shows as missed)
+- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 3)
 
 ## What is done
 
@@ -25,10 +25,10 @@
 - [x] **Module 2, Step 5:** Built Option B–inspired `TodayPrayerScreen` with live 1-second countdown (switches to tomorrow's real Fajr after Isha), 5 individual prayer cards with text+icon status badges (`Now`/`Upcoming`/`Ended`), date picker, and 4 passing fake-clock tests (63/63 total tests passing).
 - [x] **Module 2, Step 6:** Added `prayerTimes.edgeCases.test.js` covering Makkah/New York/Tokyo/Sydney, Northern vs Southern hemisphere seasons, London spring-forward & New York fall-back DST, Oslo & Reykjavik high latitudes, leap days, and New Year rollover (69/69 total tests passing).
 - [x] **Module 3, Step 1:** Added `PrayerName` & `PrayerStatus` enums (`missed` intentionally not stored) and `PrayerLog` table via migration `20261226095628_add_prayer_log_table` with `@@unique([userId, date, prayer])`, Module 3 README, and 5 passing tests (74/74 total tests passing).
+- [x] **Module 3, Step 2:** Added `tracking.service.js` (`resolveDisplayStatus`, `buildDaySummary`), protected `GET /api/tracking/day` & `PUT /api/tracking/logs` (`upsert`, blocks future dates & `'missed'`), and 5 passing fake-clock tests (79/79 total tests passing).
 
 ## What is left in Module 3
 
-- [ ] **Step 2:** Mark as on time, late, qada, or excused (unmarked past shows as missed)
 - [ ] **Step 3:** Undo a wrong mark
 - [ ] **Step 4:** History calendar
 - [ ] **Step 5:** A user can only read and change their own data

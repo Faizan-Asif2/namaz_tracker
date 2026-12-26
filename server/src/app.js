@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import healthRoutes from './modules/health/health.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import prayerRoutes from './modules/prayer/prayer.routes.js';
+import trackingRoutes from './modules/tracking/tracking.routes.js';
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(cookieParser());
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/prayer', prayerRoutes);
+app.use('/api/tracking', trackingRoutes);
 
 // Return JSON instead of Express's default HTML page for unknown routes or methods.
 app.use((req, res) => {
