@@ -25,7 +25,8 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   emailTokens   EmailVerificationToken[]
-  sessions      Session[]
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
 }
 
 // Stores hashed one-time links for verifying a user's email address.
@@ -49,4 +50,16 @@ model Session {
   tokenHash String   @unique
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+// Stores hashed one-time password reset links. Shorter expiry (1 hour) than
+// email verification for extra safety, and cleared once used.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 }

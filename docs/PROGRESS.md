@@ -3,8 +3,8 @@
 ## Current position
 
 - **Module:** 1 — Accounts and verification
-- **Step:** 4 — Login, logout, secure `httpOnly` cookie
-- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 5)
+- **Step:** 5 — Forgot password
+- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 6)
 
 ## What is done
 
@@ -16,10 +16,10 @@
 - [x] **Module 1, Step 2:** Added `POST /api/auth/signup` with `zod` validation (email lowercased, password spaces preserved), `bcryptjs` password hashing (12 rounds), safe `select` hiding `passwordHash`, `409` duplicate handling, and 5 passing tests (18/18 total tests passing).
 - [x] **Module 1, Step 3:** Added `EmailVerificationToken` table & migration `20261225121000_add_email_verification_token`, SHA-256 token hashing, 24h expiry, atomic single-use verification via `POST /api/auth/verify-email`, safe `POST /api/auth/resend-verification`, `fileParallelism: false` in Vitest, and 5 passing tests (23/23 total tests passing).
 - [x] **Module 1, Step 4:** Added `cookie-parser`, `Session` table & migration `20261225122301_add_session_table`, `session.service.js` (hashed DB sessions, `HttpOnly` + `SameSite=Lax` + prod `Secure` cookie, reusable `requireAuth` guard), `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, and 6 passing tests (29/29 total tests passing).
+- [x] **Module 1, Step 5:** Added `PasswordResetToken` table & migration `20261226083428_add_password_reset_token`, 1-hour single-use hashed reset links, `POST /api/auth/forgot-password` (same safe reply), `POST /api/auth/reset-password` (updates password hash + deletes all old sessions in one transaction), and 5 passing tests (34/34 total tests passing).
 
 ## What is left in Module 1
 
-- [ ] **Step 5:** Forgot password
 - [ ] **Step 6:** Phone number format validation (E.164)
 
 ## Active detours (`CHANGE:` bookmarks)

@@ -1,12 +1,22 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import prisma from '../../db/prisma.js';
-import { signupSchema, loginSchema } from './auth.validation.js';
+import {
+  signupSchema,
+  loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from './auth.validation.js';
 import {
   createVerificationToken,
   sendVerificationEmail,
   verifyEmailToken,
 } from './emailVerification.service.js';
+import {
+  createPasswordResetToken,
+  resetPasswordWithToken,
+  sendPasswordResetEmail,
+} from './passwordReset.service.js';
 import {
   SESSION_COOKIE_NAME,
   clearSessionCookie,
@@ -24,6 +34,8 @@ const BCRYPT_SALT_ROUNDS = 12;
 // Same reply for missing, verified, or unverified emails so strangers cannot probe accounts.
 const RESEND_MESSAGE =
   'If an unverified account exists for that email, a verification link has been sent.';
+const FORGOT_PASSWORD_MESSAGE =
+  'If an account exists for that email, a password reset link has been sent.';
 
 // Mounted at POST /api/auth/signup
 router.post('/signup', async (req, res) => {
@@ -221,6 +233,75 @@ router.post('/logout', async (req, res) => {
 // Mounted at GET /api/auth/me — returns the currently logged-in user.
 router.get('/me', requireAuth, (req, res) => {
   return res.status(200).json({ user: req.user });
+});
+
+// Mounted at POST /api/auth/forgot-password
+router.post('/forgot-password', async (req, res) => {
+  const parsed = forgotPasswordSchema.safeParse(req.body ?? {});
+
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: 'Please enter a valid email address',
+      details: parsed.error.flatten().fieldErrors,
+    });
+  }
+
+  const { email } = parsed.data;
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, name: true, email: true },
+    });
+
+    if (user) {
+      const token = await createPasswordResetToken(user.id);
+      await sendPasswordResetEmail({ to: user.email, name: user.name, token });
+    }
+
+    return res.status(200).json({ message: FORGOT_PASSWORD_MESSAGE });
+  } catch (error) {
+    console.error('Forgot password failed:', error.message);
+    return res.status(500).json({
+      error: 'Could not process password reset right now',
+    });
+  }
+});
+
+// Mounted at POST /api/auth/reset-password
+// Uses POST instead of GET so email scanners cannot automatically trigger it.
+router.post('/reset-password', async (req, res) => {
+  const parsed = resetPasswordSchema.safeParse(req.body ?? {});
+
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: 'Please check your reset details',
+      details: parsed.error.flatten().fieldErrors,
+    });
+  }
+
+  const { token, password } = parsed.data;
+
+  try {
+    const newPasswordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+    const result = await resetPasswordWithToken(token, newPasswordHash);
+
+    if (!result.ok) {
+      return res.status(400).json({
+        error: 'This reset link is invalid, expired, or already used',
+      });
+    }
+
+    clearSessionCookie(res);
+    return res.status(200).json({
+      message: 'Password updated successfully. Please log in again.',
+    });
+  } catch (error) {
+    console.error('Password reset failed:', error.message);
+    return res.status(500).json({
+      error: 'Could not reset password right now',
+    });
+  }
 });
 
 export default router;

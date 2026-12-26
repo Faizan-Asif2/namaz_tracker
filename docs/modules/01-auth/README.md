@@ -10,7 +10,7 @@ Let people safely create an account, verify their email with a one-time expiring
 - [x] **Step 2:** Sign up with input validation and password hashing
 - [x] **Step 3:** Email verification with an expiring one-time link
 - [x] **Step 4:** Login, logout, secure `httpOnly` cookie
-- [ ] **Step 5:** Forgot password
+- [x] **Step 5:** Forgot password
 - [ ] **Step 6:** Phone number format validation (E.164)
 
 ## File list
@@ -28,6 +28,9 @@ Let people safely create an account, verify their email with a one-time expiring
 - `server/prisma/migrations/20261225122301_add_session_table/migration.sql` — Creates the `Session` table for logged-in sessions.
 - `server/src/modules/auth/session.service.js` — Creates hashed 7-day sessions, sets/clears the `HttpOnly` cookie, and provides reusable `requireAuth` middleware.
 - `server/src/modules/auth/session.test.js` — Tests login, `HttpOnly` cookie, hashed DB storage, same `401` on wrong email/password, `403` unverified user, logout, 7-day expiry, and missing cookie.
+- `server/prisma/migrations/20261226083428_add_password_reset_token/migration.sql` — Creates the `PasswordResetToken` table.
+- `server/src/modules/auth/passwordReset.service.js` — Creates 1-hour hashed reset tokens, atomically updates the password and clears all active sessions, and logs reset links in dev.
+- `server/src/modules/auth/passwordReset.test.js` — Tests hashed storage, session invalidation, single-use rule, 1-hour expiry (fake clock), enumeration safety, and bad input.
 - `server/src/app.js` — Mounts `cookieParser()` and `authRoutes` at `/api/auth`.
 
 ## Data flow
@@ -52,6 +55,8 @@ flowchart LR
 | `POST` | `/api/auth/login` | `200 { user }`, `400`, `401`, `403`, or `500` | Checks password & email verification, saves DB session, sets `HttpOnly` cookie |
 | `POST` | `/api/auth/logout` | `200` or `500` | Deletes DB session row and clears the session cookie |
 | `GET` | `/api/auth/me` | `200 { user }` or `401` | Protected by `requireAuth`; returns the currently logged-in user |
+| `POST` | `/api/auth/forgot-password` | `200`, `400`, or `500` | Always returns same reply; sends 1-hour reset link if account exists |
+| `POST` | `/api/auth/reset-password` | `200`, `400`, or `500` | Verifies token, saves new password hash, and logs out all old sessions |
 
 ## Database tables
 
@@ -80,6 +85,14 @@ flowchart LR
 - `expiresAt` — Expiration time (7 days from login)
 - `createdAt` — Automatic login timestamp
 
+### `PasswordResetToken`
+- `id` — Unique string ID (`cuid`)
+- `userId` — Foreign key to `User.id` (`onDelete: Cascade`)
+- `tokenHash` — Unique SHA-256 hash of the raw reset token
+- `expiresAt` — Expiration time (1 hour from creation)
+- `usedAt` — Filled once used so the link can never be reused
+- `createdAt` — Automatic creation timestamp
+
 ## How to test
 
 ```bash
@@ -105,3 +118,4 @@ npm --prefix client test
 - Returning the exact same `200` message on resend stops strangers from discovering which emails have accounts.
 - Database-backed sessions with `HttpOnly` cookies allow real instant logout (deleting the row immediately kills the cookie) and block JavaScript from stealing the cookie.
 - Checking `emailVerified` only *after* confirming the password gives helpful `403` errors to real users without revealing accounts to strangers.
+- Deleting all `Session` rows inside the password-reset transaction immediately kicks out any old logged-in devices or stolen cookies.
