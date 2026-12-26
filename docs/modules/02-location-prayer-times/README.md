@@ -7,7 +7,7 @@ Let each user pick their location (browser GPS or manual city search), save thei
 ## Completed steps
 
 - [x] **Step 1:** Get location from the browser, with manual city search as fallback
-- [ ] **Step 2:** Save latitude, longitude and IANA time zone
+- [x] **Step 2:** Save latitude, longitude and IANA time zone
 - [ ] **Step 3:** Settings: calculation method and Asr school (Hanafi or Shafi)
 - [ ] **Step 4:** Calculate start and end time of each prayer for any date
 - [ ] **Step 5:** Today screen with countdown to next prayer
@@ -19,6 +19,11 @@ Let each user pick their location (browser GPS or manual city search), save thei
 - `client/src/modules/location/LocationPicker.jsx` — Accessible GPS + manual city search UI component.
 - `client/src/modules/location/LocationPicker.test.jsx` — React Testing Library tests with mocked GPS and mocked `fetch`.
 - `client/src/App.jsx` — Temporarily renders `<LocationPicker />` so Step 1 can be tested in the browser.
+- `server/prisma/migrations/20261226091437_add_user_location/migration.sql` — Adds optional location columns to `User`.
+- `server/src/modules/prayer/prayer.validation.js` — Validates coordinates, real IANA time zones (built-in `Intl.DateTimeFormat`), label, and optional 2-letter `countryCode`.
+- `server/src/modules/prayer/prayer.routes.js` — Protected `GET` and `PUT /api/prayer/location` routes scoped to `req.user.id`.
+- `server/src/modules/prayer/location.test.js` — Tests saving/reading location, invalid coords, fake time zone, auth & user isolation, and boundary values.
+- `server/src/app.js` — Mounts `prayerRoutes` at `/api/prayer`.
 
 ## Data flow
 
@@ -32,11 +37,19 @@ flowchart LR
 
 ## API endpoints
 
-None added yet in Step 1. (Saving location comes in Step 2.)
+| Method | Path | Response | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/prayer/location` | `200 { location }`, `401`, or `500` | Returns only the logged-in user's saved location |
+| `PUT` | `/api/prayer/location` | `200 { location }`, `400`, `401`, or `500` | Validates and saves coordinates, IANA time zone, label, and optional country code |
 
 ## Database tables
 
-No new tables yet in Step 1. (Location columns come in Step 2.)
+Added 5 optional columns to `User`:
+- `latitude` (`Float?`, `-90..90`)
+- `longitude` (`Float?`, `-180..180`)
+- `timeZone` (`String?`, valid IANA name)
+- `locationLabel` (`String?`)
+- `countryCode` (`String?`, 2-letter uppercase code)
 
 ## How to test
 
@@ -57,3 +70,5 @@ Manually: run `npm --prefix client run dev` and open `http://localhost:5173`. Tr
 - Wrapping `navigator.geolocation.getCurrentPosition` inside a `Promise` makes async/await code in React much cleaner.
 - Always provide a manual city search fallback because desktop users or privacy-conscious visitors often deny browser GPS.
 - Mocking `navigator.geolocation` and `fetch` in tests keeps them fast, reliable, and offline-friendly.
+- JavaScript's built-in `Intl.DateTimeFormat(undefined, { timeZone })` validates real IANA time zone names with zero extra packages.
+- Saving the IANA time zone (not a fixed offset like `+05:00`) keeps prayer times accurate even when a country switches Daylight Saving Time.
