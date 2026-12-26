@@ -1,18 +1,20 @@
 import HealthStatus from './modules/health/HealthStatus.jsx';
+import LocationPicker from './modules/location/LocationPicker.jsx';
 
 export default function App() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#06231d] via-[#061f1a] to-[#041411] px-4 py-12 text-center">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gradient-to-b from-[#06231d] via-[#061f1a] to-[#041411] px-4 py-12 text-center">
       {/* Brand area displays the Arabic name only, per Section 8.1 of the spec. */}
       <h1
         dir="rtl"
         lang="ar"
-        className="mb-8 text-4xl font-semibold tracking-wide text-amber-300 sm:text-5xl"
+        className="text-4xl font-semibold tracking-wide text-amber-300 sm:text-5xl"
       >
         تَطْمَئِنُّ الْقُلُوبُ
       </h1>
 
       <HealthStatus />
+      <LocationPicker />
     </main>
   );
 }

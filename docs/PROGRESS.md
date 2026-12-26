@@ -2,9 +2,9 @@
 
 ## Current position
 
-- **Module:** 1 — Accounts and verification
-- **Step:** 6 — Phone number format validation (E.164)
-- **Status:** Complete — waiting for Module 1 manual checklist, understanding answers, and `NEXT` to start Module 2
+- **Module:** 2 — Location and prayer times
+- **Step:** 1 — Get location from the browser, with manual city search as fallback
+- **Status:** Complete (waiting for user's answers to check questions and `NEXT` to start Step 2)
 
 ## What is done
 
@@ -18,10 +18,15 @@
 - [x] **Module 1, Step 4:** Added `cookie-parser`, `Session` table & migration `20261225122301_add_session_table`, `session.service.js` (hashed DB sessions, `HttpOnly` + `SameSite=Lax` + prod `Secure` cookie, reusable `requireAuth` guard), `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, and 6 passing tests (29/29 total tests passing).
 - [x] **Module 1, Step 5:** Added `PasswordResetToken` table & migration `20261226083428_add_password_reset_token`, 1-hour single-use hashed reset links, `POST /api/auth/forgot-password` (same safe reply), `POST /api/auth/reset-password` (updates password hash + deletes all old sessions in one transaction), and 5 passing tests (34/34 total tests passing).
 - [x] **Module 1, Step 6:** Added E.164 phone format validation (`E164_PHONE_REGEX`), optional `phoneNumber` on signup, protected `PATCH /api/auth/phone` (resets `phoneVerified` to `false` on change/clear, format-only check), backlog note for optional WhatsApp Business API / SMS OTP, and 4 passing tests (38/38 total tests passing).
+- [x] **Module 2, Step 1:** Added browser geolocation helper (`getBrowserLocation`), Open-Meteo manual city search fallback (`searchCities`), `LocationPicker` component in `App.jsx`, Module 2 README, and 6 passing React Testing Library tests (44/44 total tests passing).
 
-## What is left in Module 1
+## What is left in Module 2
 
-- [ ] **Module 1 gate:** User completes the manual checklist, answers the 2 questions, and confirms ready for Module 2.
+- [ ] **Step 2:** Save latitude, longitude and IANA time zone
+- [ ] **Step 3:** Settings: calculation method and Asr school (Hanafi or Shafi)
+- [ ] **Step 4:** Calculate start and end time of each prayer for any date
+- [ ] **Step 5:** Today screen with countdown to next prayer
+- [ ] **Step 6:** Tests for different countries, seasons, daylight saving, and high latitudes
 
 ## Active detours (`CHANGE:` bookmarks)
 
