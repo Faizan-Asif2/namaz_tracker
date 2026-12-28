@@ -5,6 +5,7 @@ import { requireAuth } from '../auth/session.service.js';
 import { getTodayDateString, parseDateString } from '../prayer/prayerTimes.service.js';
 import { shiftDateString } from '../tracking/tracking.service.js';
 import {
+  buildObstacleSummary,
   buildWeeklyInsight,
   evaluateComebackProgress,
   getComebackStageConfig,
@@ -234,6 +235,46 @@ router.post('/comeback/stop', requireAuth, async (req, res) => {
   } catch (error) {
     console.error('Failed to stop comeback goal:', error.message);
     return res.status(500).json({ error: 'Could not stop comeback mode right now' });
+  }
+});
+
+// Mounted at GET /api/insights/obstacles?days=30 — ranked repetitive causes of missed/late prayers.
+router.get('/obstacles', requireAuth, async (req, res) => {
+  const rawDays = Number(req.query.days);
+  const windowDays = Number.isFinite(rawDays) && rawDays >= 7 && rawDays <= 365 ? Math.floor(rawDays) : 30;
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: { timeZone: true },
+    });
+    const todayInZone = getTodayDateString(user?.timeZone || 'UTC');
+    const fromDate = shiftDateString(todayInZone, -(windowDays - 1));
+
+    const [logs, missedReasons] = await Promise.all([
+      prisma.prayerLog.findMany({
+        where: {
+          userId: req.user.id,
+          date: { gte: fromDate, lte: todayInZone },
+          reason: { not: null },
+        },
+        select: { date: true, reason: true },
+      }),
+      prisma.missedReason.findMany({
+        where: {
+          userId: req.user.id,
+          date: { gte: fromDate, lte: todayInZone },
+        },
+        select: { date: true, reason: true },
+      }),
+    ]);
+
+    return res.status(200).json(
+      buildObstacleSummary({ logs, missedReasons, from: fromDate, to: todayInZone })
+    );
+  } catch (error) {
+    console.error('Failed to load obstacles summary:', error.message);
+    return res.status(500).json({ error: 'Could not load obstacles summary right now' });
   }
 });
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PauseCircle, RotateCcw } from 'lucide-react';
 import StatusBadge from './StatusBadge.jsx';
+import HabitObstaclesCard from '../insights/HabitObstaclesCard.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 
@@ -16,6 +17,7 @@ export default function TrackerPage() {
   const [excused, setExcused] = useState(null);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
+  const [obstacleTick, setObstacleTick] = useState(0);
 
   const loadDay = useCallback(async () => {
     if (!user) return;
@@ -64,6 +66,7 @@ export default function TrackerPage() {
       return;
     }
     setFeedback(`Saved ${t.prayers[prayerKey]} as ${t.statuses[status]}.`);
+    setObstacleTick((n) => n + 1);
     loadDay();
   };
 
@@ -77,6 +80,7 @@ export default function TrackerPage() {
     });
     if (res.ok) {
       setFeedback(`Reason saved for ${t.prayers[prayerKey]}.`);
+      setObstacleTick((n) => n + 1);
       loadDay();
     }
   };
@@ -230,6 +234,9 @@ export default function TrackerPage() {
           <p className="text-xs nt-muted">{t.tracker.futureNote}</p>
         </div>
       )}
+
+      {/* Repetitive obstacles counter + gentle daily habit checklist */}
+      <HabitObstaclesCard userId={user.id} refreshKey={obstacleTick} />
     </div>
   );
 }

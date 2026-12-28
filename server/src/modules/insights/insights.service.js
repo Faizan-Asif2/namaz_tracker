@@ -239,3 +239,43 @@ export function summarizeQadaPlan(plan) {
     estimatedDays: totalRemaining === 0 ? 0 : Math.ceil(totalRemaining / dailyTarget),
   };
 }
+
+const KNOWN_REASONS = ['sleep', 'work', 'travel', 'other'];
+
+// Counts the user's most repetitive recorded reasons across late/qada logs and missed reasons
+// so they can focus gently on overcoming their #1 real-life obstacle.
+export function buildObstacleSummary({ logs = [], missedReasons = [], from, to }) {
+  const counts = { sleep: 0, work: 0, travel: 0, other: 0 };
+
+  for (const log of logs) {
+    if (log.date < from || log.date > to) continue;
+    if (log.reason && Object.hasOwn(counts, log.reason)) {
+      counts[log.reason] += 1;
+    }
+  }
+
+  for (const mr of missedReasons) {
+    if (mr.date < from || mr.date > to) continue;
+    if (mr.reason && Object.hasOwn(counts, mr.reason)) {
+      counts[mr.reason] += 1;
+    }
+  }
+
+  const totalRecorded = Object.values(counts).reduce((sum, n) => sum + n, 0);
+
+  const causes = KNOWN_REASONS.map((reason) => ({
+    reason,
+    count: counts[reason],
+    percent: totalRecorded > 0 ? Math.round((counts[reason] / totalRecorded) * 100) : 0,
+  })).sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
+
+  const topReason = causes[0] && causes[0].count > 0 ? causes[0].reason : null;
+
+  return {
+    from,
+    to,
+    totalRecorded,
+    topReason,
+    causes,
+  };
+}

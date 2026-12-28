@@ -203,6 +203,37 @@ export const TRANSLATIONS = {
       signupSub: 'Create your private account.',
       forgotSub: 'Get a password reset link by email.',
     },
+    obstacles: {
+      title: 'Top Obstacles & Habit Checklist',
+      subtitle: 'Last 30 days — notice what repeats and take one small step.',
+      empty: 'Add an optional reason when a prayer is late or missed to see your patterns.',
+      mostCommon: 'Most common',
+      times: 'times',
+      dailySteps: 'Small steps for today',
+      doneCount: 'done',
+      tips: {
+        sleep: [
+          'Keep your phone away from the bed before sleeping.',
+          'Set 2 gentle alarms for Fajr.',
+          'Sleep 20 minutes earlier tonight.',
+        ],
+        work: [
+          'Block a 10-minute prayer break on your schedule.',
+          'Keep a wudu plan and clean mat nearby.',
+          'Turn on the 15-minute ending email reminder.',
+        ],
+        travel: [
+          'Check Qibla right after pausing your journey.',
+          'Keep a light travel prayer mat in your bag.',
+          'Plan your next prayer stop before leaving.',
+        ],
+        other: [
+          'Make wudu soon after the prayer time begins.',
+          'Pause screens for 5 calm minutes for Allah.',
+          'Begin fresh with the very next prayer.',
+        ],
+      },
+    },
   },
   ur: {
     nav: {
@@ -401,6 +432,37 @@ export const TRANSLATIONS = {
       signupSub: 'اپنا نجی اکاؤنٹ بنائیں۔',
       forgotSub: 'ای میل پر نیا پاس ورڈ لنک منگوائیں۔',
     },
+    obstacles: {
+      title: 'اہم رکاوٹیں اور عادت چیک لسٹ',
+      subtitle: 'پچھلے 30 دن — بار بار آنے والی وجہ پہچانیں اور چھوٹا قدم اٹھائیں۔',
+      empty: 'کوئی نماز تاخیر یا رہ جانے پر اختیاری وجہ منتخب کریں تاکہ جائزہ بن سکے۔',
+      mostCommon: 'سب سے زیادہ',
+      times: 'مرتبہ',
+      dailySteps: 'آج کے آسان قدم',
+      doneCount: 'مکمل',
+      tips: {
+        sleep: [
+          'سونے سے پہلے فون بستر سے دور رکھیں۔',
+          'فجر کے لیے 2 نرم الارم لگائیں۔',
+          'آج رات 20 منٹ جلدی سو جائیں۔',
+        ],
+        work: [
+          'کام کے دوران نماز کے لیے 10 منٹ مختص کریں۔',
+          'وضو کا انتظام اور مصلیٰ قریب رکھیں۔',
+          'اختتام سے 15 منٹ پہلے ای میل یاد دہانی آن رکھیں۔',
+        ],
+        travel: [
+          'رکتے ہی قبلہ سمت چیک کریں۔',
+          'بیگ میں ہلکا سفری مصلیٰ رکھیں۔',
+          'نکلنے سے پہلے اگلی نماز کی جگہ سوچ لیں۔',
+        ],
+        other: [
+          'وقت شروع ہوتے ہی جلدی وضو کر لیں۔',
+          'اللہ کے لیے اسکرین سے 5 منٹ سکون لیں۔',
+          'اگلی نماز سے تازہ آغاز کریں۔',
+        ],
+      },
+    },
   },
   roman_ur: {
     nav: {
@@ -598,6 +660,37 @@ export const TRANSLATIONS = {
       loginSub: 'Namazein track karne ke liye log in karein.',
       signupSub: 'Apna private account banayein.',
       forgotSub: 'Email par reset link mangwayein.',
+    },
+    obstacles: {
+      title: 'Aham Rukawatein aur Habit Checklist',
+      subtitle: 'Pichle 30 din — bar bar aane wali wajah pehchanein aur chhota qadam uthayein.',
+      empty: 'Late ya chhooti hui namaz par optional wajah chunein taake pattern nazar aaye.',
+      mostCommon: 'Sab se zyada',
+      times: 'martaba',
+      dailySteps: 'Aaj ke aasaan qadam',
+      doneCount: 'mukammal',
+      tips: {
+        sleep: [
+          'Sone se pehle phone bistar se door rakhein.',
+          'Fajr ke liye 2 alarms lagayein.',
+          'Aaj raat 20 min jaldi so jayein.',
+        ],
+        work: [
+          'Kaam ke dauran namaz ke liye 10 min break rakhein.',
+          'Wudu ka plan aur janamaz qareeb rakhein.',
+          '15-min ending email reminder on rakhein.',
+        ],
+        travel: [
+          'Rukte hi Qibla direction check karein.',
+          'Bag mein halka travel janamaz rakhein.',
+          'Nikalne se pehle agli namaz ki jagah soch lein.',
+        ],
+        other: [
+          'Waqt shuru hote hi wudu kar lein.',
+          'Allah ke liye 5 min screen se break lein.',
+          'Agli namaz se taza aaghaz karein.',
+        ],
+      },
     },
   },
 };
