@@ -21,6 +21,7 @@ const router = Router();
 const PRAYER_NAMES = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 // `missed` is intentionally excluded because it is calculated on read, never saved.
 const MARKABLE_STATUSES = ['on_time', 'late', 'qada', 'excused'];
+const PRAYER_REASONS = ['sleep', 'work', 'travel', 'other'];
 
 const markPrayerSchema = z.object({
   date: z
@@ -33,6 +34,8 @@ const markPrayerSchema = z.object({
   status: z.enum(MARKABLE_STATUSES, {
     errorMap: () => ({ message: 'Status must be on_time, late, qada, or excused' }),
   }),
+  reason: z.enum(PRAYER_REASONS).nullable().optional(),
+  reasonNote: z.string().trim().max(200).nullable().optional(),
 });
 
 const userPrayerProfileSelect = {
@@ -84,13 +87,25 @@ router.get('/day', requireAuth, async (req, res) => {
     const logs = await prisma.prayerLog.findMany({
       where: { userId: req.user.id, date: dateString },
     });
+    const missedReasons = await prisma.missedReason.findMany({
+      where: { userId: req.user.id, date: dateString },
+    });
     const logsByPrayer = new Map(logs.map((row) => [row.prayer, row]));
+    const missedReasonByPrayer = new Map(missedReasons.map((row) => [row.prayer, row]));
     const nowMs = Date.now();
 
-    const prayers = schedule.prayers.map((window) => ({
-      ...window,
-      ...resolveDisplayStatus(window, logsByPrayer.get(window.key), nowMs),
-    }));
+    const prayers = schedule.prayers.map((window) => {
+      const logRow = logsByPrayer.get(window.key);
+      const display = resolveDisplayStatus(window, logRow, nowMs);
+      const missedReasonRow = missedReasonByPrayer.get(window.key);
+      return {
+        ...window,
+        ...display,
+        reason: logRow?.reason ?? (display.status === 'missed' ? missedReasonRow?.reason ?? null : null),
+        reasonNote:
+          logRow?.reasonNote ?? (display.status === 'missed' ? missedReasonRow?.note ?? null : null),
+      };
+    });
 
     return res.status(200).json({
       date: dateString,
@@ -116,7 +131,10 @@ router.put('/logs', requireAuth, async (req, res) => {
     });
   }
 
-  const { date, prayer, status } = parsed.data;
+  const { date, prayer, status, reason, reasonNote } = parsed.data;
+  const keepReason = status === 'late' || status === 'qada';
+  const savedReason = keepReason ? reason ?? null : null;
+  const savedNote = keepReason ? reasonNote ?? null : null;
 
   try {
     const user = await prisma.user.findUnique({
@@ -139,12 +157,14 @@ router.put('/logs', requireAuth, async (req, res) => {
           prayer,
         },
       },
-      update: { status },
+      update: { status, reason: savedReason, reasonNote: savedNote },
       create: {
         userId: req.user.id,
         date,
         prayer,
         status,
+        reason: savedReason,
+        reasonNote: savedNote,
       },
     });
 
