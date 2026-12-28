@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import prisma from '../../db/prisma.js';
 import { hashToken } from './emailVerification.service.js';
+import { sendEmail } from '../notifications/email.service.js';
+import { buildPasswordResetEmailTemplate } from '../notifications/emailTemplates.js';
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 
@@ -72,16 +74,10 @@ export async function resetPasswordWithToken(rawToken, newPasswordHash) {
   });
 }
 
-// Temporary email sender until Brevo is plugged in during Module 6.
+// Routes password reset emails through the single sendEmail() service (Brevo in prod).
 export async function sendPasswordResetEmail({ to, name, token }) {
   const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
   const resetUrl = `${clientUrl}/reset-password?token=${encodeURIComponent(token)}`;
-
-  if (process.env.NODE_ENV === 'test') {
-    return;
-  }
-
-  console.info(
-    `[DEV EMAIL] Password reset link for ${name} <${to}>: ${resetUrl}`
-  );
+  const template = buildPasswordResetEmailTemplate({ name, resetUrl });
+  return sendEmail({ to, toName: name, ...template });
 }

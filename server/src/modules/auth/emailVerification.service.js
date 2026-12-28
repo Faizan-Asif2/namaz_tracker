@@ -1,5 +1,7 @@
 import crypto from 'node:crypto';
 import prisma from '../../db/prisma.js';
+import { sendEmail } from '../notifications/email.service.js';
+import { buildVerificationEmailTemplate } from '../notifications/emailTemplates.js';
 
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -71,17 +73,10 @@ export async function verifyEmailToken(rawToken) {
   });
 }
 
-// Temporary email sender until Brevo is plugged in during Module 6.
-// Never prints links in tests and keeps production secrets out of code.
+// Routes verification emails through the single sendEmail() service (Brevo in prod).
 export async function sendVerificationEmail({ to, name, token }) {
   const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
   const verifyUrl = `${clientUrl}/verify-email?token=${encodeURIComponent(token)}`;
-
-  if (process.env.NODE_ENV === 'test') {
-    return;
-  }
-
-  console.info(
-    `[DEV EMAIL] Verification link for ${name} <${to}>: ${verifyUrl}`
-  );
+  const template = buildVerificationEmailTemplate({ name, verifyUrl });
+  return sendEmail({ to, toName: name, ...template });
 }
