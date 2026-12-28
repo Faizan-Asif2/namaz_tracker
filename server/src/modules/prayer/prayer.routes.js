@@ -16,6 +16,7 @@ import {
   getTodayDateString,
   parseDateString,
 } from './prayerTimes.service.js';
+import { calculateQibla } from './qibla.service.js';
 
 const router = Router();
 
@@ -242,6 +243,47 @@ router.get('/preview', (req, res) => {
   });
 
   return res.status(200).json(schedule);
+});
+
+// Mounted at GET /api/prayer/qibla — calculates Qibla from the logged-in user's saved location.
+router.get('/qibla', requireAuth, async (req, res) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: locationSelect,
+    });
+
+    if (user.latitude === null || user.longitude === null) {
+      return res.status(400).json({
+        error: 'Please save your location before checking Qibla direction',
+      });
+    }
+
+    const qibla = calculateQibla(user.latitude, user.longitude);
+    return res.status(200).json({
+      ...qibla,
+      locationLabel: user.locationLabel,
+      timeZone: user.timeZone,
+    });
+  } catch (error) {
+    console.error('Failed to calculate Qibla:', error.message);
+    return res.status(500).json({ error: 'Could not calculate Qibla direction right now' });
+  }
+});
+
+// Mounted at GET /api/prayer/qibla/preview?latitude=&longitude= — public read-only bearing.
+router.get('/qibla/preview', (req, res) => {
+  const latitude = Number(req.query.latitude);
+  const longitude = Number(req.query.longitude);
+
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
+    return res.status(400).json({ error: 'Latitude must be between -90 and 90' });
+  }
+  if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    return res.status(400).json({ error: 'Longitude must be between -180 and 180' });
+  }
+
+  return res.status(200).json(calculateQibla(latitude, longitude));
 });
 
 export default router;
