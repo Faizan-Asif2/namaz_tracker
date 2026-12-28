@@ -91,7 +91,10 @@ export default function AppShell() {
     }`;
 
   return (
-    <div className="flex min-h-screen overflow-x-hidden" style={{ backgroundColor: 'var(--bg-canvas)' }}>
+    <div
+      className="flex h-screen supports-[height:100dvh]:h-dvh overflow-hidden"
+      style={{ backgroundColor: 'var(--bg-canvas)' }}
+    >
       {/* Desktop collapsible sidebar */}
       <aside
         aria-label="Primary navigation"
@@ -242,10 +245,10 @@ export default function AppShell() {
         </div>
       )}
 
-      {/* Main content area */}
-      <div className="flex flex-1 flex-col min-w-0">
+      {/* Main column: fixed header + scrollable content + fixed footer */}
+      <div className="flex flex-1 flex-col min-w-0 min-h-0">
         <header
-          className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b px-3 sm:px-6 backdrop-blur"
+          className="shrink-0 z-30 flex h-16 items-center justify-between gap-2 border-b px-3 sm:px-6 backdrop-blur"
           style={{
             backgroundColor: 'color-mix(in srgb, var(--bg-sidebar) 92%, transparent)',
             borderColor: 'var(--border-subtle)',
@@ -328,9 +331,27 @@ export default function AppShell() {
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:px-6 lg:py-8">
-          <Outlet />
-        </main>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
+          <main className="w-full max-w-6xl mx-auto px-4 py-6 sm:px-6 lg:py-8">
+            <Outlet />
+          </main>
+        </div>
+
+        <footer
+          className="shrink-0 z-20 flex h-11 items-center justify-between gap-3 border-t px-4 sm:px-6 text-xs nt-muted"
+          style={{
+            backgroundColor: 'var(--bg-sidebar)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <span className="flex items-center gap-2 shrink-0">
+            <span>© {new Date().getFullYear()}</span>
+            <span dir="rtl" lang="ar" className="font-arabic text-sm font-semibold nt-gold">
+              تَطْمَئِنُّ الْقُلُوبُ
+            </span>
+          </span>
+          <span className="hidden sm:inline truncate">{t.greeting.peaceful}</span>
+        </footer>
       </div>
     </div>
   );
