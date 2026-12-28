@@ -219,20 +219,30 @@ router.get('/history', requireAuth, async (req, res) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.user.id },
-      select: { timeZone: true },
+      select: { timeZone: true, createdAt: true },
     });
 
     const timeZone = user?.timeZone || 'UTC';
     const todayInZone = getTodayDateString(timeZone);
+    const accountCreatedDate = user?.createdAt
+      ? getTodayDateString(timeZone, user.createdAt)
+      : todayInZone;
 
     const to =
       typeof req.query.to === 'string' && req.query.to.trim()
         ? req.query.to.trim()
         : todayInZone;
+
+    // By default, history starts from the day the account was created (capped to 365 days back).
+    const rollingYearStart = shiftDateString(to, -364);
+    const defaultFrom =
+      accountCreatedDate > rollingYearStart ? accountCreatedDate : rollingYearStart;
+    const clampedDefaultFrom = defaultFrom > to ? to : defaultFrom;
+
     const from =
       typeof req.query.from === 'string' && req.query.from.trim()
         ? req.query.from.trim()
-        : shiftDateString(to, -364);
+        : clampedDefaultFrom;
 
     if (!parseDateString(from) || !parseDateString(to)) {
       return res.status(400).json({
@@ -259,9 +269,9 @@ router.get('/history', requireAuth, async (req, res) => {
       },
     });
 
-    const days = buildHistoryDays({ from, to, logs, todayInZone });
+    const days = buildHistoryDays({ from, to, logs, todayInZone, accountCreatedDate });
 
-    return res.status(200).json({ from, to, timeZone, days });
+    return res.status(200).json({ from, to, timeZone, accountCreatedDate, days });
   } catch (error) {
     console.error('Failed to load prayer history:', error.message);
     return res.status(500).json({ error: 'Could not load prayer history right now' });

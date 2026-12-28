@@ -57,6 +57,11 @@ export const STATUS_META = {
     symbol: '○',
     badgeClass: 'border-emerald-800/80 bg-emerald-950/60 text-emerald-100/55',
   },
+  before_join: {
+    label: 'Before joining',
+    symbol: '·',
+    badgeClass: 'border-emerald-900/60 bg-emerald-950/40 text-emerald-100/40',
+  },
 };
 
 export function getDayOfWeekUtc(dateString) {

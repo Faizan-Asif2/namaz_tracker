@@ -14,6 +14,7 @@ export default function HistoryPage() {
   const [historyState, setHistoryState] = useState(() => ({
     days: buildPreviewDays(),
     isPreview: true,
+    accountCreatedDate: null,
   }));
   const [prayerFilter, setPrayerFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -25,7 +26,11 @@ export default function HistoryPage() {
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data && Array.isArray(data.days)) {
-          setHistoryState({ days: data.days, isPreview: false });
+          setHistoryState({
+            days: data.days,
+            isPreview: false,
+            accountCreatedDate: data.accountCreatedDate || null,
+          });
         }
       })
       .catch(() => {});
@@ -38,6 +43,7 @@ export default function HistoryPage() {
     for (const day of recentDays) {
       for (const prayer of PRAYERS) {
         const status = day.prayers[prayer] || 'pending';
+        if (status === 'before_join') continue;
         if (prayerFilter !== 'all' && prayer !== prayerFilter) continue;
         if (statusFilter !== 'all' && status !== statusFilter) continue;
         items.push({ date: day.date, prayer, status });
@@ -54,7 +60,11 @@ export default function HistoryPage() {
       </div>
 
       <div className="flex justify-center">
-        <YearlyHeatmap days={historyState.days} isPreview={historyState.isPreview} />
+        <YearlyHeatmap
+          days={historyState.days}
+          isPreview={historyState.isPreview}
+          startedAt={historyState.accountCreatedDate}
+        />
       </div>
 
       <section className="nt-card p-5 space-y-4">

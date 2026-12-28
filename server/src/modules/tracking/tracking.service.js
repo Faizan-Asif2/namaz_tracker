@@ -78,7 +78,7 @@ function getOnTimeLevel(onTimeCount) {
 }
 
 // Build one complete day summary for every calendar date between `from` and `to`.
-export function buildHistoryDays({ from, to, logs, todayInZone }) {
+export function buildHistoryDays({ from, to, logs, todayInZone, accountCreatedDate = null }) {
   const byDate = new Map();
   for (const log of logs) {
     if (!byDate.has(log.date)) {
@@ -113,6 +113,9 @@ export function buildHistoryDays({ from, to, logs, todayInZone }) {
         else if (savedStatus === 'late') counts.late += 1;
         else if (savedStatus === 'qada') counts.qada += 1;
         else if (savedStatus === 'excused') counts.excused += 1;
+      } else if (accountCreatedDate && date < accountCreatedDate) {
+        // Never count days before the user created their account as missed.
+        prayers[prayer] = 'before_join';
       } else if (date < todayInZone) {
         prayers[prayer] = 'missed';
         counts.missed += 1;

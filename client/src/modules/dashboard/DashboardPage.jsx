@@ -41,6 +41,7 @@ export default function DashboardPage() {
   const [historyState, setHistoryState] = useState(() => ({
     days: buildPreviewDays(),
     isPreview: true,
+    accountCreatedDate: null,
   }));
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -81,7 +82,11 @@ export default function DashboardPage() {
           }
           if (qiblaRes) setQibla(qiblaRes);
           if (histRes && Array.isArray(histRes.days)) {
-            setHistoryState({ days: histRes.days, isPreview: false });
+            setHistoryState({
+              days: histRes.days,
+              isPreview: false,
+              accountCreatedDate: histRes.accountCreatedDate || null,
+            });
           }
           if (streakRes) setStreaks(streakRes);
           if (insightRes) setInsight(insightRes);
@@ -95,7 +100,15 @@ export default function DashboardPage() {
         .catch(() => {});
       fetch('/api/tracking/history', { credentials: 'include', signal: controller.signal })
         .then((r) => (r.ok ? r.json() : null))
-        .then((h) => h && Array.isArray(h.days) && setHistoryState({ days: h.days, isPreview: false }))
+        .then((h) =>
+          h &&
+          Array.isArray(h.days) &&
+          setHistoryState({
+            days: h.days,
+            isPreview: false,
+            accountCreatedDate: h.accountCreatedDate || null,
+          })
+        )
         .catch(() => {});
     }
 
@@ -358,7 +371,11 @@ export default function DashboardPage() {
 
       {/* Full-Year Contribution Heatmap */}
       <section className="flex justify-center">
-        <YearlyHeatmap days={historyState.days} isPreview={historyState.isPreview} />
+        <YearlyHeatmap
+          days={historyState.days}
+          isPreview={historyState.isPreview}
+          startedAt={historyState.accountCreatedDate}
+        />
       </section>
     </div>
   );

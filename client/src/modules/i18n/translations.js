@@ -119,6 +119,9 @@ export const TRANSLATIONS = {
       status: 'Status',
       reason: 'Reason',
       noRecords: 'No records match this filter.',
+      trackingSince: 'Tracking since',
+      heatmapTitle: 'Yearly Prayer Heatmap',
+      heatmapSub: 'Tap any square to see all 5 prayers below. Colors show on-time prayers.',
     },
     settings: {
       title: 'Settings',
@@ -312,6 +315,9 @@ export const TRANSLATIONS = {
       status: 'حالت',
       reason: 'وجہ',
       noRecords: 'کوئی ریکارڈ نہیں ملا۔',
+      trackingSince: 'آغاز سے',
+      heatmapTitle: 'سالانہ نماز نقشہ',
+      heatmapSub: 'پانچوں نمازیں دیکھنے کے لیے کوئی بھی خانہ دبائیں۔',
     },
     settings: {
       title: 'ترتیبات',
@@ -505,6 +511,9 @@ export const TRANSLATIONS = {
       status: 'Status',
       reason: 'Wajah',
       noRecords: 'Koi record nahi mila.',
+      trackingSince: 'Shuru hua',
+      heatmapTitle: 'Saalana Namaz Naqsha',
+      heatmapSub: 'Paanchon namazein dekhne ke liye kisi bhi box par tap karein.',
     },
     settings: {
       title: 'Settings',

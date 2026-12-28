@@ -94,9 +94,13 @@ router.get('/weekly', requireAuth, async (req, res) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.user.id },
-      select: { timeZone: true },
+      select: { timeZone: true, createdAt: true },
     });
-    const todayInZone = getTodayDateString(user?.timeZone || 'UTC');
+    const timeZone = user?.timeZone || 'UTC';
+    const todayInZone = getTodayDateString(timeZone);
+    const accountCreatedDate = user?.createdAt
+      ? getTodayDateString(timeZone, user.createdAt)
+      : todayInZone;
     const fromDate = shiftDateString(todayInZone, -6);
 
     const [logs, missedReasons] = await Promise.all([
@@ -110,7 +114,7 @@ router.get('/weekly', requireAuth, async (req, res) => {
       }),
     ]);
 
-    const insight = buildWeeklyInsight({ logs, missedReasons, todayInZone });
+    const insight = buildWeeklyInsight({ logs, missedReasons, todayInZone, accountCreatedDate });
     return res.status(200).json(insight);
   } catch (error) {
     console.error('Failed to build weekly insight:', error.message);

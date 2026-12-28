@@ -5,6 +5,7 @@ import {
   WEEKDAY_LABELS,
   buildHeatmapWeeks,
 } from './heatmapUtils.js';
+import { useLanguage } from '../i18n/LanguageContext.jsx';
 
 // Dull emerald/slate -> rich bright emerald strictly for on-time completions.
 const LEVEL_CLASSES = {
@@ -15,7 +16,8 @@ const LEVEL_CLASSES = {
   4: 'bg-emerald-400 border-emerald-200/80',
 };
 
-export default function YearlyHeatmap({ days = [], isPreview = false }) {
+export default function YearlyHeatmap({ days = [], isPreview = false, startedAt = null }) {
+  const { t } = useLanguage();
   const [selectedDate, setSelectedDate] = useState(null);
 
   const { weeks, monthLabels } = useMemo(() => buildHeatmapWeeks(days), [days]);
@@ -40,17 +42,23 @@ export default function YearlyHeatmap({ days = [], isPreview = false }) {
             id="yearly-heatmap-heading"
             className="text-sm font-medium uppercase tracking-wider text-amber-300/90"
           >
-            Yearly Prayer Heatmap
+            {t.history.heatmapTitle || 'Yearly Prayer Heatmap'}
           </h2>
           <p className="mt-0.5 text-xs text-emerald-100/70">
-            Select any day square to see all 5 prayers below. Colors reflect on-time prayers only.
+            {t.history.heatmapSub || 'Select any day square to see all 5 prayers below. Colors reflect on-time prayers only.'}
           </p>
         </div>
 
-        {isPreview && (
+        {isPreview ? (
           <span className="rounded-full border border-amber-300/40 bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200">
             Sample preview — log in for your real history
           </span>
+        ) : (
+          startedAt && (
+            <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
+              {t.history.trackingSince || 'Tracking since'} {startedAt}
+            </span>
+          )
         )}
       </div>
 

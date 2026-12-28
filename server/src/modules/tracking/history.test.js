@@ -12,7 +12,7 @@ function extractCookieValue(setCookieHeaders) {
   return header ? header.split(';')[0].split('=')[1] : null;
 }
 
-async function createAndLoginUser(email = 'imran@example.com') {
+async function createAndLoginUser(email = 'imran@example.com', createdAt = new Date('2025-12-26T00:00:00.000Z')) {
   const passwordHash = await bcrypt.hash('strong-password-123', 4);
   const user = await prisma.user.create({
     data: {
@@ -24,6 +24,7 @@ async function createAndLoginUser(email = 'imran@example.com') {
       longitude: 67.0104,
       timeZone: 'Asia/Karachi',
       countryCode: 'PK',
+      createdAt,
     },
   });
 
@@ -100,7 +101,31 @@ describe('GET /api/tracking/history', () => {
     expect(dec27.prayers.fajr).toBe('not_due');
   });
 
-  it('defaults to the last 365 days ending today when no params are sent', async () => {
+  it('starts default history on the account creation date instead of showing previous missed days', async () => {
+    const { cookie } = await createAndLoginUser('newuser@example.com', new Date('2026-12-26T06:00:00.000Z'));
+
+    const res = await request(app)
+      .get('/api/tracking/history')
+      .set('Cookie', `${SESSION_COOKIE_NAME}=${cookie}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.accountCreatedDate).toBe('2026-12-26');
+    expect(res.body.from).toBe('2026-12-26');
+    expect(res.body.to).toBe('2026-12-26');
+    expect(res.body.days).toHaveLength(1);
+    expect(res.body.days[0].missed).toBe(0);
+    expect(res.body.days[0].pending).toBe(5);
+
+    // Even if an earlier range is requested, unmarked days before signup are never marked missed.
+    const earlierRes = await request(app)
+      .get('/api/tracking/history?from=2026-12-24&to=2026-12-26')
+      .set('Cookie', `${SESSION_COOKIE_NAME}=${cookie}`);
+    expect(earlierRes.status).toBe(200);
+    expect(earlierRes.body.days[0].missed).toBe(0);
+    expect(earlierRes.body.days[0].prayers.fajr).toBe('before_join');
+  });
+
+  it('defaults to the last 365 days ending today when the account is over a year old', async () => {
     const { cookie } = await createAndLoginUser();
 
     const res = await request(app)

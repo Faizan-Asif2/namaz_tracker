@@ -15,7 +15,7 @@ function isWeekend(dateString) {
 }
 
 // Analyses the last 7 days strictly for one user and returns gentle, private insights.
-export function buildWeeklyInsight({ logs, missedReasons = [], todayInZone }) {
+export function buildWeeklyInsight({ logs, missedReasons = [], todayInZone, accountCreatedDate = null }) {
   const fromDate = shiftDateString(todayInZone, -6);
   const byKey = new Map();
   const reasonCounts = new Map();
@@ -64,9 +64,12 @@ export function buildWeeklyInsight({ logs, missedReasons = [], todayInZone }) {
     }
   }
 
-  // Count unmarked past days (up to yesterday) as missed for insight analysis.
+  // Count unmarked past days (up to yesterday, never before account creation) as missed.
   for (let offset = -6; offset <= -1; offset += 1) {
     const date = shiftDateString(todayInZone, offset);
+    if (accountCreatedDate && date < accountCreatedDate) {
+      continue;
+    }
     for (const { key } of PRAYERS) {
       if (!byKey.has(`${date}:${key}`)) {
         perPrayer[key].missed += 1;
