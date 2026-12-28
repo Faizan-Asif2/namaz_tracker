@@ -1,11 +1,12 @@
-# Render Blueprint for persistent hosting so the node-cron reminder scheduler stays running 24/7.
+# Render Blueprint: single full-stack Web Service + PostgreSQL database.
+# Serves both the React UI and Express API on one HTTPS URL (no CORS/cookie headaches)
+# and keeps the node-cron reminder scheduler inside the web service.
 services:
   - type: web
-    name: namaz-tracker-api
+    name: namaz-tracker
     runtime: node
-    rootDir: server
-    buildCommand: npm ci && npx prisma generate
-    startCommand: npx prisma migrate deploy && npm start
+    buildCommand: npm --prefix client ci --include=dev && npm --prefix client run build && npm --prefix server ci --include=dev && npm --prefix server exec prisma generate
+    startCommand: npm --prefix server exec prisma migrate deploy && npm --prefix server start
     envVars:
       - key: NODE_ENV
         value: production
@@ -28,17 +29,6 @@ services:
       - key: EMAIL_DAILY_LIMIT
         value: 300
 
-  - type: web
-    name: namaz-tracker-client
-    runtime: static
-    rootDir: client
-    buildCommand: npm ci && npm run build
-    staticPublishPath: ./dist
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-
 databases:
   - name: namaz-tracker-db
-    plan: starter
+    plan: free

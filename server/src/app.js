@@ -1,3 +1,6 @@
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
@@ -19,10 +22,20 @@ if (process.env.NODE_ENV === 'production') {
   app.set('trust proxy', 1);
 }
 
-// Security headers (HSTS, noSniff, frameguard, etc.) tuned cleanly for an API server.
+// Security headers tuned for both the API and the served React app (Google Fonts + Open-Meteo search).
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+        imgSrc: ["'self'", 'data:'],
+        connectSrc: ["'self'", 'https://geocoding-api.open-meteo.com'],
+      },
+    },
   })
 );
 
@@ -70,7 +83,28 @@ app.use('/api/notifications', notificationsRoutes);
 app.use('/api/insights', insightsRoutes);
 app.use('/api/account', accountRoutes);
 
-// Return JSON instead of Express's default HTML page for unknown routes or methods.
+// Return JSON instead of Express's default HTML page for unknown API routes or methods.
+app.use('/api', (req, res) => {
+  res.status(404).json({
+    error: 'Route not found',
+  });
+});
+
+// Serve the built React frontend from the same origin in production (keeps HttpOnly cookies simple).
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
+const clientDistDir = path.resolve(currentDir, '../../client/dist');
+
+if (process.env.NODE_ENV === 'production' && fs.existsSync(clientDistDir)) {
+  app.use(express.static(clientDistDir));
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      return res.sendFile(path.join(clientDistDir, 'index.html'));
+    }
+    return next();
+  });
+}
+
+// Fallback JSON 404 for anything else (non-GET or dev/test mode).
 app.use((req, res) => {
   res.status(404).json({
     error: 'Route not found',
