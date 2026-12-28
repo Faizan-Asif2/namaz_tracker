@@ -219,4 +219,25 @@ describe('Module 6: Email notifications, scheduler, links, and daily limit', () 
       .send({ token: 'forged.token' });
     expect(badUnsub.status).toBe(400);
   });
+
+  it('protects POST /api/notifications/tick with CRON_SECRET for serverless cron', async () => {
+    delete process.env.CRON_SECRET;
+    const missingConfig = await request(app).post('/api/notifications/tick');
+    expect(missingConfig.status).toBe(503);
+
+    process.env.CRON_SECRET = 'super-secret-cron-token-123';
+    const unauthorized = await request(app)
+      .post('/api/notifications/tick')
+      .set('Authorization', 'Bearer wrong-token');
+    expect(unauthorized.status).toBe(401);
+
+    const ok = await request(app)
+      .post('/api/notifications/tick')
+      .set('Authorization', 'Bearer super-secret-cron-token-123');
+    expect(ok.status).toBe(200);
+    expect(ok.body.ok).toBe(true);
+    expect(ok.body.stats).toBeDefined();
+
+    delete process.env.CRON_SECRET;
+  });
 });

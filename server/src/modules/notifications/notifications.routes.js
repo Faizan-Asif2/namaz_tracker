@@ -1,9 +1,10 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import prisma from '../../db/prisma.js';
 import { requireAuth } from '../auth/session.service.js';
 import { getDailyEmailStatus, verifyUnsubscribeToken } from './email.service.js';
-import { confirmPrayerWithToken } from './scheduler.service.js';
+import { confirmPrayerWithToken, runNotificationTick } from './scheduler.service.js';
 
 const router = Router();
 
@@ -139,6 +140,36 @@ router.post('/unsubscribe', async (req, res) => {
   } catch (error) {
     console.error('Unsubscribe failed:', error.message);
     return res.status(500).json({ error: 'Could not unsubscribe right now' });
+  }
+});
+
+// Mounted at POST /api/notifications/tick — allows an external free cron (e.g. cron-job.org)
+// to trigger the reminder check every minute on serverless hosts like Vercel.
+router.post('/tick', async (req, res) => {
+  const configuredSecret = process.env.CRON_SECRET?.trim();
+  if (!configuredSecret) {
+    return res.status(503).json({ error: 'CRON_SECRET is not configured' });
+  }
+
+  const authHeader = req.headers.authorization || '';
+  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const headerToken = typeof req.headers['x-cron-secret'] === 'string'
+    ? req.headers['x-cron-secret'].trim()
+    : '';
+  const provided = bearerToken || headerToken;
+
+  const expectedBuf = Buffer.from(configuredSecret);
+  const providedBuf = Buffer.from(provided);
+  if (expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  try {
+    const stats = await runNotificationTick(new Date());
+    return res.status(200).json({ ok: true, stats });
+  } catch (error) {
+    console.error('Scheduled notification tick failed:', error.message);
+    return res.status(500).json({ error: 'Could not run notification tick right now' });
   }
 });
 
