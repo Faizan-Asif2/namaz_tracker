@@ -1,12 +1,127 @@
 @import "tailwindcss";
 
-:root {
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
+  --bg-canvas: #051c17;
+  --bg-sidebar: #041713;
+  --bg-surface: #0a2b24;
+  --bg-surface-elevated: #0f382f;
+  --border-subtle: #19473c;
+  --text-primary: #ecfdf5;
+  --text-secondary: #a7f3d0;
+  --text-muted: #6ee7b7;
+  --accent-gold: #f5b942;
+  --accent-gold-soft: rgba(245, 185, 66, 0.14);
+  --accent-emerald: #10b981;
+  --accent-emerald-soft: rgba(16, 185, 129, 0.16);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f4f7f5;
+  --bg-sidebar: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #eaf2ee;
+  --border-subtle: #c8dcd2;
+  --text-primary: #0b2b23;
+  --text-secondary: #1e5244;
+  --text-muted: #3c6e5f;
+  --accent-gold: #b47b11;
+  --accent-gold-soft: rgba(180, 123, 17, 0.12);
+  --accent-emerald: #047857;
+  --accent-emerald-soft: rgba(4, 120, 87, 0.12);
+  --shadow-card: 0 8px 24px rgba(11, 43, 35, 0.08);
 }
 
 body {
   margin: 0;
-  background-color: #061f1a;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.font-arabic {
+  font-family: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", serif;
+}
+
+.font-display {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.nt-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  border-radius: 1rem;
+}
+
+.nt-card-elevated {
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.875rem;
+}
+
+.nt-muted {
+  color: var(--text-muted);
+}
+
+.nt-secondary {
+  color: var(--text-secondary);
+}
+
+.nt-gold {
+  color: var(--accent-gold);
+}
+
+.nt-btn-gold {
+  background-color: var(--accent-gold);
+  color: #052019;
+  font-weight: 600;
+  border-radius: 0.625rem;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.nt-btn-gold:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.nt-btn-emerald {
+  background-color: var(--accent-emerald);
   color: #ecfdf5;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 600;
+  border-radius: 0.625rem;
+  transition: opacity 150ms ease;
+}
+
+.nt-btn-outline {
+  border: 1px solid var(--border-subtle);
+  background-color: transparent;
+  color: var(--text-primary);
+  border-radius: 0.625rem;
+}
+
+.nt-btn-outline:hover:not(:disabled) {
+  background-color: var(--bg-surface-elevated);
+}
+
+.nt-input {
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 0.625rem;
+}
+
+.nt-input:focus {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

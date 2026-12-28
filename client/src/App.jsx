@@ -1,60 +1,46 @@
-import { useEffect, useState } from 'react';
-import HealthStatus from './modules/health/HealthStatus.jsx';
-import LocationPicker from './modules/location/LocationPicker.jsx';
-import TodayPrayerScreen from './modules/prayer/TodayPrayerScreen.jsx';
-import YearlyHeatmap from './modules/tracking/YearlyHeatmap.jsx';
-import { buildPreviewDays } from './modules/tracking/heatmapUtils.js';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './modules/auth/AuthContext.jsx';
+import { LanguageProvider } from './modules/i18n/LanguageContext.jsx';
+import { ThemeProvider } from './modules/theme/ThemeContext.jsx';
+import AppShell from './modules/layout/AppShell.jsx';
+import DashboardPage from './modules/dashboard/DashboardPage.jsx';
+import TrackerPage from './modules/tracking/TrackerPage.jsx';
+import QiblaPage from './modules/qibla/QiblaPage.jsx';
+import HistoryPage from './modules/tracking/HistoryPage.jsx';
+import SettingsPage from './modules/layout/SettingsPage.jsx';
+import AboutPage from './modules/layout/AboutPage.jsx';
+import AuthPage from './modules/auth/AuthPage.jsx';
+import {
+  ConfirmPrayerPage,
+  ResetPasswordPage,
+  UnsubscribePage,
+  VerifyEmailPage,
+} from './modules/auth/ActionPages.jsx';
 
 export default function App() {
-  const [location, setLocation] = useState(null);
-  const [historyState, setHistoryState] = useState(() => ({
-    days: buildPreviewDays(),
-    isPreview: true,
-  }));
-
-  // Load real history when logged in; fall back to clearly badged preview while logged out.
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetch('/api/tracking/history', {
-      credentials: 'include',
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          return;
-        }
-        const data = await res.json();
-        if (Array.isArray(data.days)) {
-          setHistoryState({ days: data.days, isPreview: false });
-        }
-      })
-      .catch(() => {
-        // Keep the clearly labeled preview visible if offline or logged out.
-      });
-
-    return () => controller.abort();
-  }, []);
-
   return (
-    <main className="flex min-h-screen flex-col items-center gap-6 bg-gradient-to-b from-[#06231d] via-[#061f1a] to-[#041411] px-4 py-12 text-center">
-      {/* Brand area displays the Arabic name only, per Section 8.1 of the spec. */}
-      <h1
-        dir="rtl"
-        lang="ar"
-        className="text-4xl font-semibold tracking-wide text-amber-300 sm:text-5xl"
-      >
-        تَطْمَئِنُّ الْقُلُوبُ
-      </h1>
-
-      {location && <TodayPrayerScreen location={location} />}
-
-      <YearlyHeatmap days={historyState.days} isPreview={historyState.isPreview} />
-
-      <div className="flex w-full max-w-4xl flex-col items-center justify-center gap-6 md:flex-row md:items-start">
-        <LocationPicker onSelectLocation={setLocation} />
-        <HealthStatus />
-      </div>
-    </main>
+    <ThemeProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<AppShell />}>
+                <Route path="/" element={<DashboardPage />} />
+                <Route path="/tracker" element={<TrackerPage />} />
+                <Route path="/qibla" element={<QiblaPage />} />
+                <Route path="/history" element={<HistoryPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/auth" element={<AuthPage />} />
+                <Route path="/verify-email" element={<VerifyEmailPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/confirm-prayer" element={<ConfirmPrayerPage />} />
+                <Route path="/unsubscribe" element={<UnsubscribePage />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }
