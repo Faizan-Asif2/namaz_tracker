@@ -43,7 +43,7 @@ export async function getSessionUser(rawToken) {
     where: { tokenHash },
     include: {
       user: {
-        // Never expose passwordHash when loading the logged-in user.
+        // Never expose passwordHash or secret token hashes when loading the logged-in user.
         select: {
           id: true,
           name: true,
@@ -51,6 +51,20 @@ export async function getSessionUser(rawToken) {
           emailVerified: true,
           phoneNumber: true,
           phoneVerified: true,
+          latitude: true,
+          longitude: true,
+          timeZone: true,
+          locationLabel: true,
+          countryCode: true,
+          calculationMethod: true,
+          asrSchool: true,
+          ishaEndPreference: true,
+          language: true,
+          theme: true,
+          notifyPrayerStart: true,
+          notifyEndingSoon: true,
+          earlyReminderPrayer: true,
+          earlyReminderMinutes: true,
           createdAt: true,
         },
       },
