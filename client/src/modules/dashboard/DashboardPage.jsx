@@ -188,6 +188,29 @@ export default function DashboardPage() {
         </div>
       </section>
 
+      {/* Simple 3-step guide for first-time visitors */}
+      {(!user || typeof user?.latitude !== 'number') && (
+        <section className="nt-card p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider nt-gold mb-3">
+            Quick start — easy as 1, 2, 3
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3 text-sm">
+            <div className="nt-card-elevated p-3.5">
+              <p className="font-semibold">1. Pick your city</p>
+              <p className="text-xs nt-muted mt-0.5">Use GPS or search your city name in Settings.</p>
+            </div>
+            <div className="nt-card-elevated p-3.5">
+              <p className="font-semibold">2. See exact times</p>
+              <p className="text-xs nt-muted mt-0.5">All 5 prayer times and Qibla update automatically.</p>
+            </div>
+            <div className="nt-card-elevated p-3.5">
+              <p className="font-semibold">3. Tap when prayed</p>
+              <p className="text-xs nt-muted mt-0.5">Keep track gently and get optional email reminders.</p>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Five Individual Prayer Cards */}
       <section aria-label="Daily prayers">
         <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">

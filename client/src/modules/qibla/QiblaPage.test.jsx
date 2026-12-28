@@ -48,8 +48,8 @@ describe('QiblaPage', () => {
       </MemoryRouter>
     );
 
-    await waitFor(() => screen.getByRole('button', { name: /enable live compass/i }));
-    await user.click(screen.getByRole('button', { name: /enable live compass/i }));
+    await waitFor(() => screen.getByRole('button', { name: /turn on phone compass/i }));
+    await user.click(screen.getByRole('button', { name: /turn on phone compass/i }));
     expect(screen.getByText(/no compass sensor detected/i)).toBeInTheDocument();
   });
 });

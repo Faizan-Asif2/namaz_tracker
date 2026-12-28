@@ -31,24 +31,24 @@ export default function AboutPage() {
         <article className="nt-card p-6 space-y-2">
           <div className="flex items-center gap-2 nt-gold font-semibold">
             <Compass className="h-5 w-5" />
-            <h2>Calculated, never hard coded</h2>
+            <h2>Accurate for your city</h2>
           </div>
           <p className="text-sm nt-secondary leading-relaxed">
-            Every prayer start/end window and Qibla bearing is computed live from your coordinates,
-            IANA time zone, calculation method, and Asr school using the open-source <code>adhan</code> library.
-            For Pakistan, Karachi method and Hanafi Asr are selected by default and remain editable anytime.
+            Every prayer time and Qibla direction is calculated fresh from your city, local time, and chosen
+            mosque timetable — never guessed or copied from another city. For Pakistan, Karachi timetable
+            and Hanafi Asr are picked automatically, and you can change them anytime in Settings.
           </p>
         </article>
 
         <article className="nt-card p-6 space-y-2">
           <div className="flex items-center gap-2 nt-gold font-semibold">
             <ShieldCheck className="h-5 w-5" />
-            <h2>Privacy first</h2>
+            <h2>Completely private</h2>
           </div>
           <p className="text-sm nt-secondary leading-relaxed">
-            Your prayer logs, excused periods, reasons, and weekly insights are strictly private to your
-            account. Passwords are hashed with bcrypt, sessions use HttpOnly cookies, and you can export or
-            permanently delete all of your data from Settings whenever you wish.
+            Your prayer history, paused days, reasons, and weekly tips belong strictly to you — nobody else
+            can see them. You can download a copy of your data or permanently delete your account from
+            Settings at any time.
           </p>
         </article>
       </div>

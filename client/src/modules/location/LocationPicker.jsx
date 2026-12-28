@@ -76,7 +76,7 @@ export default function LocationPicker({ onSelectLocation, savedLocation = null 
         Your Location
       </h2>
       <p className="mt-2 text-sm text-emerald-100/75">
-        Used to calculate accurate prayer times. Outside localhost, automatic location requires HTTPS.
+        Allow location access for instant prayer times, or search for your city below.
       </p>
 
       <button

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, Trash2, Bell, Globe } from 'lucide-react';
 import LocationPicker from '../location/LocationPicker.jsx';
-import HealthStatus from '../health/HealthStatus.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 import { useTheme } from '../theme/ThemeContext.jsx';
@@ -338,7 +337,7 @@ export default function SettingsPage() {
             </label>
             {emailQuota && (
               <p className="text-xs nt-muted">
-                Today&apos;s app email usage: {emailQuota.sentCount} / {emailQuota.limit}
+                Daily reminder emails used today: {emailQuota.sentCount} of {emailQuota.limit}
               </p>
             )}
             <button type="button" onClick={handleSaveNotif} className="nt-btn-outline px-4 py-2 text-xs">
@@ -349,8 +348,11 @@ export default function SettingsPage() {
           {/* Qada Recovery Plan */}
           <form onSubmit={handleSaveQada} className="nt-card p-6 space-y-4">
             <h2 className="text-lg font-semibold">{t.settings.qadaSection}</h2>
+            <p className="text-xs nt-secondary">
+              Catch up on older missed prayers gently by setting how many you have left and a small daily goal.
+            </p>
             <p className="text-xs nt-muted">
-              Remaining: <strong>{qadaPlan.totalRemaining}</strong> • Gentle daily target: <strong>{qadaPlan.dailyTarget}</strong> • Estimated days: <strong>{qadaPlan.estimatedDays}</strong>
+              Left to make up: <strong>{qadaPlan.totalRemaining}</strong> • Daily goal: <strong>{qadaPlan.dailyTarget}</strong> • Estimated days: <strong>{qadaPlan.estimatedDays}</strong>
             </p>
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-6">
               {['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map((p) => (
@@ -434,10 +436,6 @@ export default function SettingsPage() {
           </section>
         </>
       )}
-
-      <section className="nt-card p-6">
-        <HealthStatus />
-      </section>
     </div>
   );
 }
