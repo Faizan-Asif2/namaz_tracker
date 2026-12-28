@@ -149,6 +149,41 @@ describe('Login, logout, and session cookie', () => {
     expect(meRes.status).toBe(401);
   });
 
+  it('returns saved location and prayer settings immediately on login without exposing secrets', async () => {
+    const passwordHash = await bcrypt.hash('correct-horse-battery', 4);
+    await prisma.user.create({
+      data: {
+        name: 'Amina',
+        email: 'amina@example.com',
+        passwordHash,
+        emailVerified: true,
+        latitude: 31.5204,
+        longitude: 74.3587,
+        timeZone: 'Asia/Karachi',
+        locationLabel: 'Lahore, Pakistan',
+        calculationMethod: 'Karachi',
+        asrSchool: 'Hanafi',
+        language: 'roman_ur',
+        theme: 'light',
+      },
+    });
+
+    const loginRes = await request(app).post('/api/auth/login').send({
+      email: 'amina@example.com',
+      password: 'correct-horse-battery',
+    });
+
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.user.latitude).toBe(31.5204);
+    expect(loginRes.body.user.timeZone).toBe('Asia/Karachi');
+    expect(loginRes.body.user.locationLabel).toBe('Lahore, Pakistan');
+    expect(loginRes.body.user.calculationMethod).toBe('Karachi');
+    expect(loginRes.body.user.language).toBe('roman_ur');
+    expect(loginRes.body.user.theme).toBe('light');
+    expect(loginRes.body.user.passwordHash).toBeUndefined();
+    expect(loginRes.body.user.unsubscribeTokenHash).toBeUndefined();
+  });
+
   it('returns 400 for empty login input and 401 when /me has no cookie', async () => {
     const emptyLogin = await request(app).post('/api/auth/login').send({});
     expect(emptyLogin.status).toBe(400);

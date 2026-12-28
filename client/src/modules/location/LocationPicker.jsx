@@ -1,14 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getBrowserLocation, searchCities } from './locationService.js';
 
-export default function LocationPicker({ onSelectLocation }) {
+export default function LocationPicker({ onSelectLocation, savedLocation = null }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState(savedLocation);
   const [loadingGps, setLoadingGps] = useState(false);
   const [loadingSearch, setLoadingSearch] = useState(false);
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState(null);
+
+  // Keep the displayed saved location in sync once the user profile loads.
+  useEffect(() => {
+    if (savedLocation && typeof savedLocation.latitude === 'number') {
+      setSelected(savedLocation);
+    }
+  }, [savedLocation?.latitude, savedLocation?.longitude, savedLocation?.timeZone, savedLocation?.label]);
 
   function chooseLocation(location) {
     setSelected(location);

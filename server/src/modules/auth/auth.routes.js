@@ -23,6 +23,7 @@ import {
   clearSessionCookie,
   createSession,
   deleteSession,
+  pickSafeUser,
   requireAuth,
   setSessionCookie,
 } from './session.service.js';
@@ -200,15 +201,7 @@ router.post('/login', async (req, res) => {
     setSessionCookie(res, sessionToken);
 
     return res.status(200).json({
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        emailVerified: user.emailVerified,
-        phoneNumber: user.phoneNumber,
-        phoneVerified: user.phoneVerified,
-        createdAt: user.createdAt,
-      },
+      user: pickSafeUser(user),
     });
   } catch (error) {
     console.error('Login failed:', error.message);

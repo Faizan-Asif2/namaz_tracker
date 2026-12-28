@@ -1,26 +1,51 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext.jsx';
+import { useTheme } from '../theme/ThemeContext.jsx';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUserState] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { setLanguage } = useLanguage();
+  const { setTheme } = useTheme();
+
+  // Apply saved display preferences whenever a user logs in or refreshes.
+  const applyUserPreferences = useCallback(
+    (nextUser) => {
+      if (!nextUser) return;
+      if (nextUser.language) setLanguage(nextUser.language);
+      if (nextUser.theme === 'dark' || nextUser.theme === 'light') {
+        setTheme(nextUser.theme);
+      }
+    },
+    [setLanguage, setTheme]
+  );
+
+  const setUser = useCallback(
+    (nextUser) => {
+      setUserState(nextUser);
+      applyUserPreferences(nextUser);
+    },
+    [applyUserPreferences]
+  );
 
   const refreshUser = useCallback(async () => {
     try {
       const res = await fetch('/api/auth/me', { credentials: 'include' });
       if (res.ok) {
         const data = await res.json();
-        setUser(data.user || null);
+        setUserState(data.user || null);
+        applyUserPreferences(data.user || null);
       } else {
-        setUser(null);
+        setUserState(null);
       }
     } catch {
-      setUser(null);
+      setUserState(null);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [applyUserPreferences]);
 
   useEffect(() => {
     refreshUser();
@@ -28,7 +53,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
-    setUser(null);
+    setUserState(null);
   }, []);
 
   return (

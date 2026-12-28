@@ -24,7 +24,10 @@ export default function QiblaPage() {
     const controller = new AbortController();
     setError(null);
 
-    const hasSavedLocation = user && user.latitude !== null && user.longitude !== null;
+    const hasSavedLocation =
+      user &&
+      typeof user.latitude === 'number' &&
+      typeof user.longitude === 'number';
     const url = hasSavedLocation
       ? '/api/prayer/qibla'
       : '/api/prayer/qibla/preview?latitude=31.5204&longitude=74.3587';

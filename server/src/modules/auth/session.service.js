@@ -15,6 +15,40 @@ function getCookieOptions() {
   };
 }
 
+// Shared safe user fields returned by both /api/auth/login and /api/auth/me.
+// Never exposes passwordHash or secret token hashes.
+export const SAFE_USER_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  emailVerified: true,
+  phoneNumber: true,
+  phoneVerified: true,
+  latitude: true,
+  longitude: true,
+  timeZone: true,
+  locationLabel: true,
+  countryCode: true,
+  calculationMethod: true,
+  asrSchool: true,
+  ishaEndPreference: true,
+  language: true,
+  theme: true,
+  notifyPrayerStart: true,
+  notifyEndingSoon: true,
+  earlyReminderPrayer: true,
+  earlyReminderMinutes: true,
+  createdAt: true,
+};
+
+export function pickSafeUser(user) {
+  const safe = {};
+  for (const key of Object.keys(SAFE_USER_SELECT)) {
+    safe[key] = user[key];
+  }
+  return safe;
+}
+
 export async function createSession(userId) {
   const rawToken = crypto.randomBytes(32).toString('hex');
   const tokenHash = hashToken(rawToken);
@@ -43,30 +77,7 @@ export async function getSessionUser(rawToken) {
     where: { tokenHash },
     include: {
       user: {
-        // Never expose passwordHash or secret token hashes when loading the logged-in user.
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          emailVerified: true,
-          phoneNumber: true,
-          phoneVerified: true,
-          latitude: true,
-          longitude: true,
-          timeZone: true,
-          locationLabel: true,
-          countryCode: true,
-          calculationMethod: true,
-          asrSchool: true,
-          ishaEndPreference: true,
-          language: true,
-          theme: true,
-          notifyPrayerStart: true,
-          notifyEndingSoon: true,
-          earlyReminderPrayer: true,
-          earlyReminderMinutes: true,
-          createdAt: true,
-        },
+        select: SAFE_USER_SELECT,
       },
     },
   });

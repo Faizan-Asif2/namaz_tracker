@@ -53,22 +53,53 @@ export default function SettingsPage() {
 
   const handleSaveLocation = async (loc) => {
     if (!user) return;
-    const res = await fetch('/api/prayer/location', {
+    setMessage('');
+    setError('');
+    try {
+      const res = await fetch('/api/prayer/location', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          latitude: loc.latitude,
+          longitude: loc.longitude,
+          timeZone: loc.timeZone,
+          locationLabel: loc.label || loc.name || 'Saved location',
+          countryCode: loc.countryCode || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setMessage('Location saved.');
+        refreshUser();
+      } else {
+        setError(data.error || 'Could not save location.');
+      }
+    } catch {
+      setError('Could not save location right now.');
+    }
+  };
+
+  const handleLanguageChange = async (nextLang) => {
+    setLanguage(nextLang);
+    if (!user) return;
+    await fetch('/api/account/preferences', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({
-        latitude: loc.latitude,
-        longitude: loc.longitude,
-        timeZone: loc.timeZone,
-        locationLabel: loc.label || loc.name || 'Saved location',
-        countryCode: loc.countryCode || undefined,
-      }),
-    });
-    if (res.ok) {
-      setMessage('Location saved.');
-      refreshUser();
-    }
+      body: JSON.stringify({ language: nextLang }),
+    }).catch(() => {});
+  };
+
+  const handleThemeChange = async (nextTheme) => {
+    setTheme(nextTheme);
+    if (!user) return;
+    await fetch('/api/account/preferences', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ theme: nextTheme }),
+    }).catch(() => {});
   };
 
   const handleSaveCalc = async (e) => {
@@ -86,13 +117,17 @@ export default function SettingsPage() {
   };
 
   const handleSaveNotif = async () => {
+    setMessage('');
+    setError('');
     const res = await fetch('/api/notifications/preferences', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
       body: JSON.stringify(notifPrefs),
     });
+    const data = await res.json().catch(() => ({}));
     if (res.ok) setMessage('Notification preferences saved.');
+    else setError(data.error || 'Could not save notification preferences.');
   };
 
   const handleSavePhone = async (e) => {
@@ -193,7 +228,7 @@ export default function SettingsPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="set-lang" className="block text-xs nt-muted mb-1">{t.settings.language}</label>
-            <select id="set-lang" value={language} onChange={(e) => setLanguage(e.target.value)} className="nt-input w-full px-3 py-2 text-sm">
+            <select id="set-lang" value={language} onChange={(e) => handleLanguageChange(e.target.value)} className="nt-input w-full px-3 py-2 text-sm">
               {languages.map((l) => (
                 <option key={l.code} value={l.code}>{l.label}</option>
               ))}
@@ -201,7 +236,7 @@ export default function SettingsPage() {
           </div>
           <div>
             <label htmlFor="set-theme" className="block text-xs nt-muted mb-1">{t.settings.theme}</label>
-            <select id="set-theme" value={theme} onChange={(e) => setTheme(e.target.value)} className="nt-input w-full px-3 py-2 text-sm">
+            <select id="set-theme" value={theme} onChange={(e) => handleThemeChange(e.target.value)} className="nt-input w-full px-3 py-2 text-sm">
               <option value="dark">{t.settings.dark}</option>
               <option value="light">{t.settings.light}</option>
             </select>
@@ -212,7 +247,20 @@ export default function SettingsPage() {
       {/* Location Picker */}
       <section className="nt-card p-6 space-y-4">
         <h2 className="text-lg font-semibold">{t.settings.locationSection}</h2>
-        <LocationPicker onSelectLocation={handleSaveLocation} />
+        <LocationPicker
+          onSelectLocation={handleSaveLocation}
+          savedLocation={
+            user && typeof user.latitude === 'number' && typeof user.longitude === 'number'
+              ? {
+                  label: user.locationLabel || 'Saved location',
+                  latitude: user.latitude,
+                  longitude: user.longitude,
+                  timeZone: user.timeZone || 'UTC',
+                  countryCode: user.countryCode || null,
+                }
+              : null
+          }
+        />
       </section>
 
       {user && (

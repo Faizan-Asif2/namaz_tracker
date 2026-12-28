@@ -51,7 +51,11 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const hasLocation = user && user.latitude !== null && user.longitude !== null && user.timeZone;
+    const hasLocation =
+      user &&
+      typeof user.latitude === 'number' &&
+      typeof user.longitude === 'number' &&
+      Boolean(user.timeZone);
 
     if (hasLocation) {
       Promise.all([
