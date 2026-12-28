@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm --prefix client ci --include=dev && npm --prefix client run build && npm --prefix server ci --include=dev && npm --prefix server exec prisma generate",
+  "buildCommand": "npm --prefix client ci --include=dev && npm --prefix client run build && npm --prefix server ci --include=dev && ./server/node_modules/.bin/prisma generate --schema=server/prisma/schema.prisma",
   "outputDirectory": "client/dist",
   "functions": {
     "api/index.mjs": {
