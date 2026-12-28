@@ -37,14 +37,19 @@ export default function AppShell() {
     { to: '/about', label: t.nav.about, icon: Info },
   ];
 
-  const renderBrand = (showWordmark) => (
-    <Link to="/" className="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-lg p-1">
-      <KaabaLogo size={32} />
+  const renderBrand = (showWordmark, compact = false) => (
+    <Link
+      to="/"
+      className="flex items-center gap-2.5 min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-lg p-1"
+    >
+      <KaabaLogo size={compact ? 28 : 32} />
       {showWordmark && (
         <span
           dir="rtl"
           lang="ar"
-          className="font-arabic text-xl font-bold tracking-wide nt-gold whitespace-nowrap"
+          className={`font-arabic font-bold tracking-wide nt-gold whitespace-nowrap leading-none ${
+            compact ? 'text-lg' : 'text-xl'
+          }`}
         >
           تَطْمَئِنُّ الْقُلُوبُ
         </span>
@@ -86,7 +91,7 @@ export default function AppShell() {
     }`;
 
   return (
-    <div className="flex min-h-screen" style={{ backgroundColor: 'var(--bg-canvas)' }}>
+    <div className="flex min-h-screen overflow-x-hidden" style={{ backgroundColor: 'var(--bg-canvas)' }}>
       {/* Desktop collapsible sidebar */}
       <aside
         aria-label="Primary navigation"
@@ -153,7 +158,7 @@ export default function AppShell() {
             }}
           >
             <div className="flex items-center justify-between pb-4 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
-              {renderBrand(true)}
+              {renderBrand(true, true)}
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
@@ -163,7 +168,7 @@ export default function AppShell() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <nav className="mt-4 space-y-1.5">
+            <nav className="mt-4 flex-1 space-y-1.5">
               {navItems.map(({ to, label, icon: Icon, end }) => (
                 <NavLink
                   key={to}
@@ -177,6 +182,62 @@ export default function AppShell() {
                 </NavLink>
               ))}
             </nav>
+
+            {/* Mobile drawer controls: keeps the top bar clean & uncluttered on small screens */}
+            <div className="mt-4 space-y-3 border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>
+              <div>
+                <label htmlFor="nt-mobile-lang-select" className="block text-xs nt-muted mb-1">
+                  {t.settings.language}
+                </label>
+                <select
+                  id="nt-mobile-lang-select"
+                  value={language}
+                  onChange={handleLanguageChange}
+                  className="nt-input w-full px-3 py-2 text-sm"
+                >
+                  {languages.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {user ? (
+                <div className="space-y-2">
+                  <Link
+                    to="/settings"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium nt-card-elevated"
+                  >
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-400/20 nt-gold font-semibold">
+                      {(user.name || '?').slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="truncate">{user.name}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      logout();
+                    }}
+                    className="nt-btn-outline flex w-full items-center justify-center gap-2 px-3 py-2 text-sm font-medium"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>{t.nav.signOut}</span>
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  to="/auth"
+                  onClick={() => setMobileOpen(false)}
+                  className="nt-btn-gold flex w-full items-center justify-center gap-2 px-3 py-2.5 text-sm"
+                >
+                  <LogIn className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.nav.signIn}</span>
+                </Link>
+              )}
+            </div>
           </aside>
         </div>
       )}
@@ -184,25 +245,25 @@ export default function AppShell() {
       {/* Main content area */}
       <div className="flex flex-1 flex-col min-w-0">
         <header
-          className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b px-4 sm:px-6 backdrop-blur"
+          className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b px-3 sm:px-6 backdrop-blur"
           style={{
-            backgroundColor: 'color-mix(in srgb, var(--bg-sidebar) 88%, transparent)',
+            backgroundColor: 'color-mix(in srgb, var(--bg-sidebar) 92%, transparent)',
             borderColor: 'var(--border-subtle)',
           }}
         >
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label={t.nav.menu}
-              className="rounded-lg p-2 md:hidden nt-secondary hover:bg-emerald-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="rounded-lg p-2 md:hidden nt-secondary hover:bg-emerald-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 shrink-0"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="md:hidden">{renderBrand(true)}</div>
+            <div className="md:hidden min-w-0">{renderBrand(true, true)}</div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <label className="sr-only" htmlFor="nt-lang-select">
               {t.settings.language}
             </label>
@@ -210,7 +271,7 @@ export default function AppShell() {
               id="nt-lang-select"
               value={language}
               onChange={handleLanguageChange}
-              className="nt-input px-2.5 py-1.5 text-xs sm:text-sm"
+              className="hidden md:block nt-input px-2.5 py-1.5 text-sm"
             >
               {languages.map((item) => (
                 <option key={item.code} value={item.code}>
@@ -232,36 +293,38 @@ export default function AppShell() {
               )}
             </button>
 
-            {user ? (
-              <div className="flex items-center gap-2">
+            <div className="hidden md:flex items-center gap-2">
+              {user ? (
+                <>
+                  <Link
+                    to="/settings"
+                    className="flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold nt-card-elevated"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-400/20 nt-gold">
+                      {(user.name || '?').slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="max-w-[120px] truncate">{user.name}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={logout}
+                    aria-label={t.nav.signOut}
+                    className="nt-btn-outline flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>{t.nav.signOut}</span>
+                  </button>
+                </>
+              ) : (
                 <Link
-                  to="/settings"
-                  className="hidden sm:flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold nt-card-elevated"
+                  to="/auth"
+                  className="nt-btn-gold flex items-center gap-1.5 px-3 py-1.5 text-sm"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-400/20 nt-gold">
-                    {(user.name || '?').slice(0, 1).toUpperCase()}
-                  </span>
-                  <span className="max-w-[120px] truncate">{user.name}</span>
+                  <LogIn className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.nav.signIn}</span>
                 </Link>
-                <button
-                  type="button"
-                  onClick={logout}
-                  aria-label={t.nav.signOut}
-                  className="nt-btn-outline flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium"
-                >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">{t.nav.signOut}</span>
-                </button>
-              </div>
-            ) : (
-              <Link
-                to="/auth"
-                className="nt-btn-gold flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm"
-              >
-                <LogIn className="h-4 w-4" aria-hidden="true" />
-                <span>{t.nav.signIn}</span>
-              </Link>
-            )}
+              )}
+            </div>
           </div>
         </header>
 

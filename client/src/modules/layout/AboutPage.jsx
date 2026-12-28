@@ -7,11 +7,11 @@ export default function AboutPage() {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <div className="flex items-center gap-4">
-        <KaabaLogo size={48} />
+      <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-start gap-4">
+        <KaabaLogo size={52} />
         <div>
-          <h1 className="font-display text-3xl font-bold">{t.about.title}</h1>
-          <p className="text-sm nt-secondary">{t.about.subtitle}</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold leading-snug">{t.about.title}</h1>
+          <p className="mt-1 text-sm nt-secondary">{t.about.subtitle}</p>
         </div>
       </div>
 
