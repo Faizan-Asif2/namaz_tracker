@@ -233,16 +233,13 @@ router.get('/history', requireAuth, async (req, res) => {
         ? req.query.to.trim()
         : todayInZone;
 
-    // By default, history starts from the day the account was created (capped to 365 days back).
-    const rollingYearStart = shiftDateString(to, -364);
-    const defaultFrom =
-      accountCreatedDate > rollingYearStart ? accountCreatedDate : rollingYearStart;
-    const clampedDefaultFrom = defaultFrom > to ? to : defaultFrom;
-
+    // Return the full 365-day calendar grid by default so the yearly heatmap always shows
+    // all ~52 weeks of boxes, while days before accountCreatedDate stay marked `before_join`
+    // (never `missed`) and are hidden from the history details table.
     const from =
       typeof req.query.from === 'string' && req.query.from.trim()
         ? req.query.from.trim()
-        : clampedDefaultFrom;
+        : shiftDateString(to, -364);
 
     if (!parseDateString(from) || !parseDateString(to)) {
       return res.status(400).json({

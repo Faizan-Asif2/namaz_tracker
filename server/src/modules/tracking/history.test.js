@@ -101,7 +101,7 @@ describe('GET /api/tracking/history', () => {
     expect(dec27.prayers.fajr).toBe('not_due');
   });
 
-  it('starts default history on the account creation date instead of showing previous missed days', async () => {
+  it('returns all 365 heatmap boxes while marking pre-signup days before_join (never missed)', async () => {
     const { cookie } = await createAndLoginUser('newuser@example.com', new Date('2026-12-26T06:00:00.000Z'));
 
     const res = await request(app)
@@ -110,19 +110,15 @@ describe('GET /api/tracking/history', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.accountCreatedDate).toBe('2026-12-26');
-    expect(res.body.from).toBe('2026-12-26');
     expect(res.body.to).toBe('2026-12-26');
-    expect(res.body.days).toHaveLength(1);
-    expect(res.body.days[0].missed).toBe(0);
-    expect(res.body.days[0].pending).toBe(5);
+    expect(res.body.days).toHaveLength(365);
 
-    // Even if an earlier range is requested, unmarked days before signup are never marked missed.
-    const earlierRes = await request(app)
-      .get('/api/tracking/history?from=2026-12-24&to=2026-12-26')
-      .set('Cookie', `${SESSION_COOKIE_NAME}=${cookie}`);
-    expect(earlierRes.status).toBe(200);
-    expect(earlierRes.body.days[0].missed).toBe(0);
-    expect(earlierRes.body.days[0].prayers.fajr).toBe('before_join');
+    const yesterday = res.body.days[res.body.days.length - 2];
+    const today = res.body.days[res.body.days.length - 1];
+    expect(yesterday.missed).toBe(0);
+    expect(yesterday.prayers.fajr).toBe('before_join');
+    expect(today.missed).toBe(0);
+    expect(today.pending).toBe(5);
   });
 
   it('defaults to the last 365 days ending today when the account is over a year old', async () => {
