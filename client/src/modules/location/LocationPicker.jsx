@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { getBrowserLocation, searchCities } from './locationService.js';
+import { useLanguage } from '../i18n/LanguageContext.jsx';
 
 export default function LocationPicker({ onSelectLocation, savedLocation = null }) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [selected, setSelected] = useState(savedLocation);
@@ -73,11 +75,8 @@ export default function LocationPicker({ onSelectLocation, savedLocation = null 
         id="location-picker-heading"
         className="text-sm font-medium uppercase tracking-wider text-amber-300/90"
       >
-        Your Location
+        {t.location.heading}
       </h2>
-      <p className="mt-2 text-sm text-emerald-100/75">
-        Allow location access for instant prayer times, or search for your city below.
-      </p>
 
       <button
         type="button"
@@ -85,12 +84,12 @@ export default function LocationPicker({ onSelectLocation, savedLocation = null 
         disabled={loadingGps}
         className="mt-4 w-full rounded-lg bg-amber-400/90 px-4 py-2.5 text-sm font-semibold text-emerald-950 transition hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:ring-offset-2 focus:ring-offset-emerald-950 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {loadingGps ? 'Getting location...' : 'Use My Current Location'}
+        {loadingGps ? t.location.getting : t.location.useCurrent}
       </button>
 
-      <form onSubmit={handleSearch} className="mt-5">
+      <form onSubmit={handleSearch} className="mt-4">
         <label htmlFor="city-search" className="block text-xs font-medium text-emerald-100/80">
-          Or search for your city
+          {t.location.searchLabel}
         </label>
         <div className="mt-1.5 flex gap-2">
           <input
@@ -98,7 +97,7 @@ export default function LocationPicker({ onSelectLocation, savedLocation = null 
             type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="e.g. Karachi, London, Toronto"
+            placeholder={t.location.placeholder}
             className="min-w-0 flex-1 rounded-lg border border-emerald-700 bg-emerald-950 px-3 py-2 text-sm text-emerald-50 placeholder:text-emerald-100/40 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
           />
           <button
@@ -106,7 +105,7 @@ export default function LocationPicker({ onSelectLocation, savedLocation = null 
             disabled={loadingSearch}
             className="rounded-lg border border-emerald-600 bg-emerald-900 px-4 py-2 text-sm font-medium text-emerald-50 transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-amber-300 disabled:opacity-60"
           >
-            {loadingSearch ? 'Searching...' : 'Search'}
+            {loadingSearch ? t.location.searching : t.location.search}
           </button>
         </div>
       </form>
@@ -119,7 +118,7 @@ export default function LocationPicker({ onSelectLocation, savedLocation = null 
         )}
 
         {searched && !error && results.length === 0 && (
-          <p className="text-sm text-emerald-100/75">No matching cities found.</p>
+          <p className="text-sm text-emerald-100/75">{t.location.noResults}</p>
         )}
 
         {results.length > 0 && (
@@ -143,7 +142,7 @@ export default function LocationPicker({ onSelectLocation, savedLocation = null 
 
         {selected && (
           <div className="rounded-lg border border-emerald-500/50 bg-emerald-900/50 p-3 text-sm">
-            <p className="font-semibold text-emerald-300">Selected: {selected.label}</p>
+            <p className="font-semibold text-emerald-300">{t.location.selected}: {selected.label}</p>
             <p className="mt-1 font-mono text-xs text-emerald-100/80">
               {selected.latitude}, {selected.longitude} · {selected.timeZone}
             </p>

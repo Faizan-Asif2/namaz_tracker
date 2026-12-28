@@ -16,7 +16,6 @@ export default function SettingsPage() {
     ishaEndPreference: 'midnight',
   });
   const [methods, setMethods] = useState(['Karachi', 'MuslimWorldLeague', 'ISNA', 'Egyptian', 'UmmAlQura']);
-  const [ishaExplanation, setIshaExplanation] = useState({});
   const [notifPrefs, setNotifPrefs] = useState({ notifyPrayerStart: true, notifyEndingSoon: true });
   const [emailQuota, setEmailQuota] = useState(null);
   const [qadaPlan, setQadaPlan] = useState({ fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, dailyTarget: 1, totalRemaining: 0, estimatedDays: 0 });
@@ -37,7 +36,6 @@ export default function SettingsPage() {
         if (sData) {
           setCalcSettings(sData.settings);
           setMethods(sData.options.calculationMethods);
-          setIshaExplanation(sData.explanations.ishaEndPreference || {});
         }
         if (nData) {
           setNotifPrefs(nData.preferences);
@@ -302,14 +300,11 @@ export default function SettingsPage() {
                   onChange={(e) => setCalcSettings((s) => ({ ...s, ishaEndPreference: e.target.value }))}
                   className="nt-input w-full px-3 py-2 text-sm"
                 >
-                  <option value="midnight">Islamic midnight (default)</option>
-                  <option value="fajr">Fajr</option>
+                  <option value="midnight">{t.settings.ishaMidnight}</option>
+                  <option value="fajr">{t.settings.ishaFajr}</option>
                 </select>
               </div>
             </div>
-            {ishaExplanation[calcSettings.ishaEndPreference] && (
-              <p className="text-xs nt-secondary">{ishaExplanation[calcSettings.ishaEndPreference]}</p>
-            )}
             <button type="submit" className="nt-btn-gold px-5 py-2 text-sm">{t.settings.saveSettings}</button>
           </form>
 
@@ -337,7 +332,7 @@ export default function SettingsPage() {
             </label>
             {emailQuota && (
               <p className="text-xs nt-muted">
-                Daily reminder emails used today: {emailQuota.sentCount} of {emailQuota.limit}
+                {t.settings.quotaLabel}: {emailQuota.sentCount} / {emailQuota.limit}
               </p>
             )}
             <button type="button" onClick={handleSaveNotif} className="nt-btn-outline px-4 py-2 text-xs">
@@ -348,11 +343,9 @@ export default function SettingsPage() {
           {/* Qada Recovery Plan */}
           <form onSubmit={handleSaveQada} className="nt-card p-6 space-y-4">
             <h2 className="text-lg font-semibold">{t.settings.qadaSection}</h2>
-            <p className="text-xs nt-secondary">
-              Catch up on older missed prayers gently by setting how many you have left and a small daily goal.
-            </p>
+            <p className="text-xs nt-secondary">{t.settings.qadaHint}</p>
             <p className="text-xs nt-muted">
-              Left to make up: <strong>{qadaPlan.totalRemaining}</strong> • Daily goal: <strong>{qadaPlan.dailyTarget}</strong> • Estimated days: <strong>{qadaPlan.estimatedDays}</strong>
+              {t.settings.qadaLeft}: <strong>{qadaPlan.totalRemaining}</strong> • {t.settings.qadaDaily}: <strong>{qadaPlan.dailyTarget}</strong> • {t.settings.qadaDays}: <strong>{qadaPlan.estimatedDays}</strong>
             </p>
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-6">
               {['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map((p) => (
@@ -367,12 +360,12 @@ export default function SettingsPage() {
                     className="nt-input w-full px-2.5 py-1.5 text-sm"
                   />
                   <button type="button" onClick={() => handleLogQada(p)} className="text-[11px] nt-gold hover:underline">
-                    -1 completed
+                    {t.settings.qadaMinusOne}
                   </button>
                 </div>
               ))}
               <div className="space-y-1">
-                <label htmlFor="qada-daily" className="block text-xs nt-muted">Daily target</label>
+                <label htmlFor="qada-daily" className="block text-xs nt-muted">{t.settings.qadaDaily}</label>
                 <input
                   id="qada-daily"
                   type="number"
@@ -384,7 +377,7 @@ export default function SettingsPage() {
                 />
               </div>
             </div>
-            <button type="submit" className="nt-btn-outline px-4 py-2 text-xs">Save qada plan</button>
+            <button type="submit" className="nt-btn-outline px-4 py-2 text-xs">{t.settings.saveQada}</button>
           </form>
 
           {/* Phone format only */}
@@ -399,7 +392,7 @@ export default function SettingsPage() {
                 placeholder="+923001234567"
                 className="nt-input px-3 py-2 text-sm flex-1 min-w-[200px]"
               />
-              <button type="submit" className="nt-btn-outline px-4 py-2 text-xs">Save phone</button>
+              <button type="submit" className="nt-btn-outline px-4 py-2 text-xs">{t.settings.savePhone}</button>
             </div>
           </form>
 
@@ -412,16 +405,14 @@ export default function SettingsPage() {
             </button>
 
             <form onSubmit={handleDelete} className="border-t pt-4 space-y-3" style={{ borderColor: 'var(--border-subtle)' }}>
-              <p className="text-xs text-rose-300">
-                Permanently delete your account and all saved prayer data. This cannot be undone.
-              </p>
+              <p className="text-xs text-rose-300">{t.settings.deleteWarn}</p>
               <div className="flex flex-wrap gap-3">
                 <input
                   type="password"
                   required
                   value={deletePassword}
                   onChange={(e) => setDeletePassword(e.target.value)}
-                  placeholder="Enter password to confirm"
+                  placeholder={t.settings.deletePlaceholder}
                   className="nt-input px-3 py-2 text-sm flex-1 min-w-[200px]"
                 />
                 <button

@@ -144,7 +144,7 @@ export default function DashboardPage() {
               {t.greeting.welcome}
             </p>
             <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold">
-              {user ? user.name : 'Welcome'}
+              {user ? user.name : t.greeting.welcomeName}
             </h1>
             <p className="mt-1.5 text-sm nt-secondary max-w-xl">
               {t.greeting.peaceful}
@@ -188,25 +188,16 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* Simple 3-step guide for first-time visitors */}
+      {/* Compact 3-step visual guide for first-time visitors */}
       {(!user || typeof user?.latitude !== 'number') && (
-        <section className="nt-card p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider nt-gold mb-3">
-            Quick start — easy as 1, 2, 3
+        <section className="nt-card p-4">
+          <p className="text-xs font-semibold uppercase tracking-wider nt-gold mb-2.5">
+            {t.greeting.quickStart}
           </p>
-          <div className="grid gap-3 sm:grid-cols-3 text-sm">
-            <div className="nt-card-elevated p-3.5">
-              <p className="font-semibold">1. Pick your city</p>
-              <p className="text-xs nt-muted mt-0.5">Use GPS or search your city name in Settings.</p>
-            </div>
-            <div className="nt-card-elevated p-3.5">
-              <p className="font-semibold">2. See exact times</p>
-              <p className="text-xs nt-muted mt-0.5">All 5 prayer times and Qibla update automatically.</p>
-            </div>
-            <div className="nt-card-elevated p-3.5">
-              <p className="font-semibold">3. Tap when prayed</p>
-              <p className="text-xs nt-muted mt-0.5">Keep track gently and get optional email reminders.</p>
-            </div>
+          <div className="grid gap-2.5 grid-cols-3 text-xs sm:text-sm font-medium text-center">
+            <div className="nt-card-elevated p-3">{t.greeting.step1Title}</div>
+            <div className="nt-card-elevated p-3">{t.greeting.step2Title}</div>
+            <div className="nt-card-elevated p-3">{t.greeting.step3Title}</div>
           </div>
         </section>
       )}
@@ -241,7 +232,7 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <p className="text-xl font-bold tabular-nums">{prayer.startLocal}</p>
-                  <p className="text-[11px] nt-muted">Ends {prayer.endLocal}</p>
+                  <p className="text-[11px] nt-muted">{t.greeting.ends} {prayer.endLocal}</p>
                 </div>
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <StatusBadge status={prayer.status} />
@@ -263,7 +254,7 @@ export default function DashboardPage() {
         <div className="nt-card p-5 space-y-3">
           <h2 className="text-sm font-semibold nt-secondary">{t.greeting.dailyProgress}</h2>
           <p className="text-3xl font-bold text-emerald-400">
-            {onTimeToday} <span className="text-base font-normal nt-muted">/ 5 on time</span>
+            {onTimeToday} <span className="text-base font-normal nt-muted">{t.greeting.ofFiveOnTime}</span>
           </p>
           <div className="h-2.5 w-full rounded-full bg-emerald-950 overflow-hidden">
             <div
@@ -273,7 +264,7 @@ export default function DashboardPage() {
           </div>
           {dayData?.summary && (
             <p className="text-xs nt-muted">
-              Late: {dayData.summary.late} • Qada: {dayData.summary.qada} • Excused: {dayData.summary.excused}
+              {t.statuses.late}: {dayData.summary.late} • {t.statuses.qada}: {dayData.summary.qada} • {t.statuses.excused}: {dayData.summary.excused}
             </p>
           )}
         </div>
@@ -288,7 +279,7 @@ export default function DashboardPage() {
               {qibla ? `${qibla.bearing}° ${qibla.cardinal}` : '—'}
             </p>
             <p className="text-xs nt-muted mt-0.5">
-              {qibla ? `${qibla.distanceKm.toLocaleString()} km to Kaaba` : 'Save your location to view bearing'}
+              {qibla ? `${qibla.distanceKm.toLocaleString()} km ${t.greeting.toKaaba}` : t.greeting.saveLocationHint}
             </p>
           </div>
           <Link to="/qibla" className="text-xs font-semibold nt-gold hover:underline inline-flex items-center gap-1">
@@ -303,16 +294,16 @@ export default function DashboardPage() {
           </div>
           <p className="text-3xl font-bold">
             {streaks?.fullDay?.current ?? 0}{' '}
-            <span className="text-sm font-normal nt-muted">days</span>
+            <span className="text-sm font-normal nt-muted">{t.greeting.days}</span>
           </p>
           <p className="text-xs nt-secondary">
-            {streaks?.fullDay?.message || 'Every fresh start begins with the very next prayer.'}
+            {streaks?.fullDay?.message || t.streaks.empty}
           </p>
           {streaks?.fullDay?.freezes && (
             <div className="flex items-center gap-2 text-xs nt-muted pt-1">
               <Snowflake className="h-3.5 w-3.5 text-sky-300" />
               <span>
-                {t.streaks.freezesAvailable}: <strong>{streaks.fullDay.freezes.available}</strong> (next in {streaks.fullDay.freezes.daysUntilNext}d)
+                {t.streaks.freezesAvailable}: <strong>{streaks.fullDay.freezes.available}</strong> ({t.greeting.nextFreezeIn} {streaks.fullDay.freezes.daysUntilNext}d)
               </span>
             </div>
           )}
@@ -354,7 +345,7 @@ export default function DashboardPage() {
             ) : (
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs nt-muted">
-                  Start small with one prayer on time for 3 days, then grow gently.
+                  {t.insights.comebackHint}
                 </p>
                 <button type="button" onClick={handleStartComeback} className="nt-btn-outline px-3 py-1.5 text-xs shrink-0">
                   {t.insights.startComeback}

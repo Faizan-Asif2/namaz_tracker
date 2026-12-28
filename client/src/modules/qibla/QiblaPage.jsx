@@ -164,8 +164,8 @@ export default function QiblaPage() {
             {compassStatus === 'active' && (
               <p className="mt-3 text-xs text-emerald-300">
                 {heading !== null
-                  ? `Live heading: ${Math.round(heading)}°`
-                  : 'Waiting for compass sensor reading...'}
+                  ? `${t.qibla.liveHeading}: ${Math.round(heading)}°`
+                  : t.qibla.waiting}
               </p>
             )}
           </section>
@@ -189,13 +189,13 @@ export default function QiblaPage() {
               </div>
               <div className="nt-card-elevated p-4">
                 <p className="text-xs nt-muted flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5" /> Location
+                  <MapPin className="h-3.5 w-3.5" /> {t.qibla.locationLabel}
                 </p>
                 <p className="mt-1 text-sm font-medium truncate">
                   {qibla.locationLabel}
                   {qibla.isPreview && (
                     <span className="ms-2 rounded bg-amber-400/20 px-1.5 py-0.5 text-[10px] nt-gold">
-                      Preview
+                      {t.location.preview}
                     </span>
                   )}
                 </p>
@@ -204,7 +204,7 @@ export default function QiblaPage() {
 
             <Link to="/settings" className="nt-btn-outline inline-flex items-center gap-2 px-4 py-2 text-sm">
               <MapPin className="h-4 w-4" />
-              <span>Change location in Settings</span>
+              <span>{t.location.changeLocation}</span>
             </Link>
 
             <div className="space-y-2 rounded-xl border p-4 text-xs nt-secondary" style={{ borderColor: 'var(--border-subtle)' }}>

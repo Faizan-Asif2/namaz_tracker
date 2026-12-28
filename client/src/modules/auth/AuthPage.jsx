@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import KaabaLogo from '../layout/KaabaLogo.jsx';
 import { useAuth } from './AuthContext.jsx';
+import { useLanguage } from '../i18n/LanguageContext.jsx';
 
 export default function AuthPage() {
+  const { t } = useLanguage();
   const [mode, setMode] = useState('login'); // login | signup | forgot
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -75,18 +77,18 @@ export default function AuthPage() {
           </h1>
           <p className="text-sm nt-secondary">
             {mode === 'login'
-              ? 'Sign in to view and update your personal prayers.'
+              ? t.auth.loginSub
               : mode === 'signup'
-                ? 'Create your private account.'
-                : 'Request a one-hour password reset link.'}
+                ? t.auth.signupSub
+                : t.auth.forgotSub}
           </p>
         </div>
 
         <div className="flex gap-2 rounded-xl p-1 nt-card-elevated text-xs font-medium">
           {[
-            { id: 'login', label: 'Log in' },
-            { id: 'signup', label: 'Sign up' },
-            { id: 'forgot', label: 'Forgot password' },
+            { id: 'login', label: t.auth.login },
+            { id: 'signup', label: t.auth.signup },
+            { id: 'forgot', label: t.auth.forgot },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -112,7 +114,7 @@ export default function AuthPage() {
           {mode === 'signup' && (
             <div>
               <label htmlFor="auth-name" className="block text-xs font-medium nt-secondary mb-1">
-                Name
+                {t.auth.name}
               </label>
               <input
                 id="auth-name"
@@ -127,7 +129,7 @@ export default function AuthPage() {
 
           <div>
             <label htmlFor="auth-email" className="block text-xs font-medium nt-secondary mb-1">
-              Email
+              {t.auth.email}
             </label>
             <input
               id="auth-email"
@@ -142,7 +144,7 @@ export default function AuthPage() {
           {mode !== 'forgot' && (
             <div>
               <label htmlFor="auth-password" className="block text-xs font-medium nt-secondary mb-1">
-                Password
+                {t.auth.password}
               </label>
               <input
                 id="auth-password"
@@ -159,7 +161,7 @@ export default function AuthPage() {
           {mode === 'signup' && (
             <div>
               <label htmlFor="auth-phone" className="block text-xs font-medium nt-secondary mb-1">
-                Phone number (optional, e.g. +923001234567)
+                {t.auth.phone}
               </label>
               <input
                 id="auth-phone"
@@ -174,12 +176,12 @@ export default function AuthPage() {
 
           <button type="submit" disabled={submitting} className="nt-btn-gold w-full py-2.5 text-sm">
             {submitting
-              ? 'Please wait...'
+              ? t.auth.wait
               : mode === 'login'
-                ? 'Log in'
+                ? t.auth.login
                 : mode === 'signup'
-                  ? 'Create account'
-                  : 'Send reset link'}
+                  ? t.auth.createAccount
+                  : t.auth.sendReset}
           </button>
         </form>
       </div>
