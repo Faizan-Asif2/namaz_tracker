@@ -94,20 +94,40 @@ export function buildPrayerStartTemplate({ name, prayerName, startLocal, endLoca
   };
 }
 
-export function buildEndingSoonTemplate({ name, prayerName, minutesLeft, endLocal, confirmUrl, unsubscribeUrl }) {
+export function buildEndingSoonTemplate({
+  name,
+  prayerName,
+  minutesLeft,
+  endLocal,
+  confirmUrl,
+  unsubscribeUrl,
+  isIslamicMidnight = false,
+}) {
   const safeName = escapeHtml(name);
   const safePrayer = escapeHtml(prayerName);
   const footer = unsubscribeUrl
     ? `Prefer fewer emails? <a href="${escapeHtml(unsubscribeUrl)}" style="color:#fcd34d;">Unsubscribe from reminders</a>.`
     : '';
+  const subject = isIslamicMidnight
+    ? `Gentle reminder: ${prayerName} preferred time ends in ~${minutesLeft} minutes (before Islamic midnight)`
+    : `Gentle reminder: ${prayerName} ends in ~${minutesLeft} minutes`;
+  const textBody = isIslamicMidnight
+    ? `A gentle reminder that the preferred time for ${prayerName} ends before Islamic midnight around ${endLocal} (~${minutesLeft} minutes left). Islamic midnight is halfway between Maghrib and Fajr (Sahih Muslim 612).`
+    : `A gentle reminder that ${prayerName} ends around ${endLocal} (about ${minutesLeft} minutes left).`;
+  const htmlBody = isIslamicMidnight
+    ? `<p>A peaceful reminder that the preferred time for <strong>${safePrayer}</strong> ends <strong>before Islamic midnight</strong> around <strong>${escapeHtml(endLocal)}</strong> (~${escapeHtml(minutesLeft)} minutes remaining).</p><p style="font-size:13px;color:#a7f3d0;">Islamic midnight is halfway between Maghrib and Fajr (<em>Sahih Muslim 612</em>). You can change this reminder to Fajr anytime in Settings.</p>`
+    : `<p>A peaceful reminder that <strong>${safePrayer}</strong> ends around <strong>${escapeHtml(endLocal)}</strong> (~${escapeHtml(minutesLeft)} minutes remaining).</p>`;
+
   return {
-    subject: `Gentle reminder: ${prayerName} ends in ~${minutesLeft} minutes`,
-    text: `Assalamu Alaikum ${name},\n\nA gentle reminder that ${prayerName} ends around ${endLocal} (about ${minutesLeft} minutes left).\n\nIf you have already prayed, mark it here: ${confirmUrl}\n${unsubscribeUrl ? `\nUnsubscribe: ${unsubscribeUrl}` : ''}`,
+    subject,
+    text: `Assalamu Alaikum ${name},\n\n${textBody}\n\nIf you have already prayed, mark it here: ${confirmUrl}\n${unsubscribeUrl ? `\nUnsubscribe: ${unsubscribeUrl}` : ''}`,
     html: wrapLayout({
-      title: `${prayerName} is ending soon`,
+      title: isIslamicMidnight
+        ? `${prayerName}: before Islamic midnight`
+        : `${prayerName} is ending soon`,
       bodyHtml: `
         <p>Assalamu Alaikum ${safeName},</p>
-        <p>A peaceful reminder that <strong>${safePrayer}</strong> ends around <strong>${escapeHtml(endLocal)}</strong> (~${escapeHtml(minutesLeft)} minutes remaining).</p>
+        ${htmlBody}
         <p style="margin:24px 0;">
           <a href="${escapeHtml(confirmUrl)}" style="background:#f59e0b;color:#06231d;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600;display:inline-block;">
             I have prayed

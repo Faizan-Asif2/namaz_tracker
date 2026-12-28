@@ -263,6 +263,7 @@ export async function runNotificationTick(now = new Date()) {
           });
           const { confirmUrl, unsubscribeUrl } = buildUrls({ confirmToken: token, userId: user.id });
           const minutesLeft = Math.max(1, Math.round((endMs - nowMs) / 60000));
+          const resolvedIshaEnd = user.ishaEndPreference || defaults.ishaEndPreference;
           const template = buildEndingSoonTemplate({
             name: user.name,
             prayerName: prayer.name,
@@ -270,6 +271,7 @@ export async function runNotificationTick(now = new Date()) {
             endLocal: prayer.endLocal,
             confirmUrl,
             unsubscribeUrl,
+            isIslamicMidnight: prayer.key === 'isha' && resolvedIshaEnd === 'midnight',
           });
 
           const result = await sendEmail({

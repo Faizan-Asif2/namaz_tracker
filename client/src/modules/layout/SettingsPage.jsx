@@ -305,6 +305,11 @@ export default function SettingsPage() {
                 </select>
               </div>
             </div>
+            <p className="text-xs nt-muted">
+              {calcSettings.ishaEndPreference === 'midnight'
+                ? t.settings.ishaMidnightNote
+                : t.settings.ishaFajrNote}
+            </p>
             <button type="submit" className="nt-btn-gold px-5 py-2 text-sm">{t.settings.saveSettings}</button>
           </form>
 
