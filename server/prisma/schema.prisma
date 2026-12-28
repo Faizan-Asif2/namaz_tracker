@@ -29,15 +29,29 @@ model User {
   locationLabel     String?
   countryCode       String?
   // Prayer calculation preferences (null uses country-aware defaults).
-  calculationMethod String?
-  asrSchool         String?
-  ishaEndPreference String   @default("midnight")
-  createdAt         DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  emailTokens   EmailVerificationToken[]
-  sessions            Session[]
-  passwordResetTokens PasswordResetToken[]
-  prayerLogs          PrayerLog[]
+  calculationMethod    String?
+  asrSchool            String?
+  ishaEndPreference    String    @default("midnight")
+  // Display & notification preferences (Modules 6 & 7).
+  language             String    @default("en")
+  theme                String    @default("dark")
+  notifyPrayerStart    Boolean   @default(true)
+  notifyEndingSoon     Boolean   @default(true)
+  earlyReminderPrayer  PrayerName?
+  earlyReminderMinutes Int       @default(15)
+  unsubscribeTokenHash String?   @unique
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  emailTokens          EmailVerificationToken[]
+  sessions             Session[]
+  passwordResetTokens  PasswordResetToken[]
+  prayerLogs           PrayerLog[]
+  excusedPeriods       ExcusedPeriod[]
+  notificationLogs     NotificationLog[]
+  prayerActionTokens   PrayerActionToken[]
+  missedReasons        MissedReason[]
+  comebackGoal         ComebackGoal?
+  qadaPlan             QadaPlan?
 }
 
 // Stores hashed one-time links for verifying a user's email address.
@@ -92,17 +106,138 @@ enum PrayerStatus {
   excused
 }
 
+enum PrayerReason {
+  sleep
+  work
+  travel
+  other
+}
+
+enum NotificationType {
+  prayer_start
+  ending_soon
+}
+
+enum NotificationStatus {
+  sent
+  failed
+  skipped_already_prayed
+  skipped_limit
+  skipped_unsubscribed
+}
+
 // One row per user, local calendar date ("YYYY-MM-DD"), and prayer.
 model PrayerLog {
+  id         String        @id @default(cuid())
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date       String
+  prayer     PrayerName
+  status     PrayerStatus
+  reason     PrayerReason?
+  reasonNote String?
+  markedAt   DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@unique([userId, date, prayer])
+  @@index([userId, date])
+}
+
+// Private periods where streaks pause peacefully (e.g. illness or menstruation).
+// Never shared publicly or printed in server logs.
+model ExcusedPeriod {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startDate String
+  endDate   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, startDate])
+}
+
+// Unique key (userId, date, prayer, type) guarantees no reminder email is ever sent twice.
+model NotificationLog {
+  id           String             @id @default(cuid())
+  userId       String
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date         String
+  prayer       PrayerName
+  type         NotificationType
+  status       NotificationStatus
+  errorMessage String?
+  sentAt       DateTime           @default(now())
+  createdAt    DateTime           @default(now())
+
+  @@unique([userId, date, prayer, type])
+  @@index([userId, date])
+}
+
+// Hashed one-time token for "I have prayed" confirmation links in reminder emails.
+// Opened via a confirm page that sends POST so email scanners cannot auto-mark prayers.
+model PrayerActionToken {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String
+  prayer    PrayerName
+  tokenHash String     @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime   @default(now())
+
+  @@index([userId, date])
+}
+
+// Counts total outgoing emails per UTC day to respect Brevo's free-tier limit (300/day).
+model DailyEmailUsage {
+  date      String   @id
+  sentCount Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+// Stores optional reasons for unmarked/missed prayers without storing "missed" as a PrayerStatus.
+model MissedReason {
   id        String       @id @default(cuid())
   userId    String
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   date      String
   prayer    PrayerName
-  status    PrayerStatus
-  markedAt  DateTime     @default(now())
+  reason    PrayerReason
+  note      String?
+  createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 
   @@unique([userId, date, prayer])
   @@index([userId, date])
+}
+
+// Tracks a user's gentle step-by-step comeback goal after a broken streak.
+model ComebackGoal {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  active        Boolean  @default(true)
+  stage         Int      @default(1)
+  targetPrayers String
+  targetDays    Int      @default(3)
+  startDate     String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// Tracks remaining missed prayers for a gentle daily qada recovery plan.
+model QadaPlan {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fajr        Int      @default(0)
+  dhuhr       Int      @default(0)
+  asr         Int      @default(0)
+  maghrib     Int      @default(0)
+  isha        Int      @default(0)
+  dailyTarget Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
