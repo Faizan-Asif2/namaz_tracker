@@ -258,14 +258,14 @@ router.get('/obstacles', requireAuth, async (req, res) => {
           date: { gte: fromDate, lte: todayInZone },
           reason: { not: null },
         },
-        select: { date: true, reason: true },
+        select: { date: true, reason: true, reasonNote: true },
       }),
       prisma.missedReason.findMany({
         where: {
           userId: req.user.id,
           date: { gte: fromDate, lte: todayInZone },
         },
-        select: { date: true, reason: true },
+        select: { date: true, reason: true, note: true },
       }),
     ]);
 

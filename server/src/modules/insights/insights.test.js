@@ -148,4 +148,45 @@ describe('Module 7: Reasons, weekly insight, smart reminder, comeback, and qada 
       .send({ prayer: 'fajr' });
     expect(log2.body.plan.fajr).toBe(0);
   });
+
+  it('groups repeated custom reasons case-insensitively across PrayerLog and MissedReason, skips blanks, and isolates users', async () => {
+    const { cookie } = await createAndLoginUser('sara@example.com');
+    const { cookie: otherCookie } = await createAndLoginUser('ali@example.com');
+
+    // Late prayer with custom text "Migraine"
+    await request(app)
+      .put('/api/tracking/logs')
+      .set('Cookie', `${SESSION_COOKIE_NAME}=${cookie}`)
+      .send({ date: '2026-12-24', prayer: 'asr', status: 'late', reason: 'other', reasonNote: 'Migraine' });
+
+    // Missed prayer with same custom text in lowercase "  migraine  "
+    await request(app)
+      .put('/api/insights/missed-reasons')
+      .set('Cookie', `${SESSION_COOKIE_NAME}=${cookie}`)
+      .send({ date: '2026-12-25', prayer: 'fajr', reason: 'other', note: '  migraine  ' });
+
+    // Legacy "other" row with blank note should count in causes.other but not customReasons
+    await request(app)
+      .put('/api/insights/missed-reasons')
+      .set('Cookie', `${SESSION_COOKIE_NAME}=${cookie}`)
+      .send({ date: '2026-12-25', prayer: 'isha', reason: 'other', note: '   ' });
+
+    // Another user's custom reason must never appear
+    await request(app)
+      .put('/api/tracking/logs')
+      .set('Cookie', `${SESSION_COOKIE_NAME}=${otherCookie}`)
+      .send({ date: '2026-12-25', prayer: 'asr', status: 'late', reason: 'other', reasonNote: 'Private reason' });
+
+    const obstaclesRes = await request(app)
+      .get('/api/insights/obstacles?days=30')
+      .set('Cookie', `${SESSION_COOKIE_NAME}=${cookie}`);
+
+    expect(obstaclesRes.status).toBe(200);
+    expect(obstaclesRes.body.totalRecorded).toBe(3);
+    expect(obstaclesRes.body.topReason).toBe('other');
+    expect(obstaclesRes.body.customReasons).toHaveLength(1);
+    expect(obstaclesRes.body.customReasons[0].label.toLowerCase()).toBe('migraine');
+    expect(obstaclesRes.body.customReasons[0].count).toBe(2);
+    expect(obstaclesRes.body.customReasons[0].percent).toBe(67);
+  });
 });

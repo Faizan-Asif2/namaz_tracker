@@ -27,6 +27,10 @@ export default function HabitObstaclesCard({ userId, refreshKey = 0 }) {
   }, [userId, refreshKey]);
 
   const focusReason = summary?.topReason || 'other';
+  const topCustomLabel =
+    summary?.topReason === 'other' && summary?.customReasons?.[0]?.label
+      ? summary.customReasons[0].label
+      : null;
   const tips = t.obstacles?.tips?.[focusReason] || t.obstacles?.tips?.other || [];
   const storageKey = getChecklistStorageKey(userId, focusReason);
 
@@ -68,6 +72,7 @@ export default function HabitObstaclesCard({ userId, refreshKey = 0 }) {
         {summary.topReason && (
           <span className="rounded-full border border-amber-400/40 bg-amber-400/15 px-2.5 py-0.5 text-xs font-medium nt-gold">
             {t.obstacles.mostCommon}: {t.reasons[summary.topReason] || summary.topReason}
+            {topCustomLabel ? ` (${topCustomLabel})` : ''}
           </span>
         )}
       </div>
@@ -76,23 +81,39 @@ export default function HabitObstaclesCard({ userId, refreshKey = 0 }) {
       {summary.totalRecorded === 0 ? (
         <p className="text-xs nt-secondary">{t.obstacles.empty}</p>
       ) : (
-        <div className="space-y-2.5" aria-label="Repetitive obstacle counts">
-          {summary.causes.map((item) => (
-            <div key={item.reason} className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium">{t.reasons[item.reason] || item.reason}</span>
-                <span className="nt-muted tabular-nums">
-                  {item.count} {t.obstacles.times} ({item.percent}%)
+        <div className="space-y-3">
+          <div className="space-y-2.5" aria-label="Repetitive obstacle counts">
+            {summary.causes.map((item) => (
+              <div key={item.reason} className="space-y-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium">{t.reasons[item.reason] || item.reason}</span>
+                  <span className="nt-muted tabular-nums">
+                    {item.count} {t.obstacles.times} ({item.percent}%)
+                  </span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-emerald-950/90 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300"
+                    style={{ width: `${item.percent}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {Array.isArray(summary.customReasons) && summary.customReasons.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-1" aria-label="Custom reasons breakdown">
+              {summary.customReasons.map((item) => (
+                <span
+                  key={item.label.toLowerCase()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5 text-xs"
+                >
+                  <span>{item.label}</span>
+                  <span className="nt-gold font-semibold tabular-nums">×{item.count}</span>
                 </span>
-              </div>
-              <div className="h-2 w-full rounded-full bg-emerald-950/90 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300"
-                  style={{ width: `${item.percent}%` }}
-                />
-              </div>
+              ))}
             </div>
-          ))}
+          )}
         </div>
       )}
 

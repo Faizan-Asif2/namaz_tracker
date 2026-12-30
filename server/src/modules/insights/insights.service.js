@@ -246,11 +246,29 @@ const KNOWN_REASONS = ['sleep', 'work', 'travel', 'other'];
 // so they can focus gently on overcoming their #1 real-life obstacle.
 export function buildObstacleSummary({ logs = [], missedReasons = [], from, to }) {
   const counts = { sleep: 0, work: 0, travel: 0, other: 0 };
+  const customMap = new Map();
+
+  // Groups manually typed notes case-insensitively so "Migraine" and "migraine" count together.
+  const recordCustomNote = (rawNote) => {
+    if (typeof rawNote !== 'string') return;
+    const trimmed = rawNote.trim();
+    if (!trimmed) return;
+    const key = trimmed.toLowerCase();
+    const existing = customMap.get(key);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      customMap.set(key, { label: trimmed, count: 1 });
+    }
+  };
 
   for (const log of logs) {
     if (log.date < from || log.date > to) continue;
     if (log.reason && Object.hasOwn(counts, log.reason)) {
       counts[log.reason] += 1;
+      if (log.reason === 'other') {
+        recordCustomNote(log.reasonNote);
+      }
     }
   }
 
@@ -258,6 +276,9 @@ export function buildObstacleSummary({ logs = [], missedReasons = [], from, to }
     if (mr.date < from || mr.date > to) continue;
     if (mr.reason && Object.hasOwn(counts, mr.reason)) {
       counts[mr.reason] += 1;
+      if (mr.reason === 'other') {
+        recordCustomNote(mr.note);
+      }
     }
   }
 
@@ -269,6 +290,15 @@ export function buildObstacleSummary({ logs = [], missedReasons = [], from, to }
     percent: totalRecorded > 0 ? Math.round((counts[reason] / totalRecorded) * 100) : 0,
   })).sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
 
+  const customReasons = Array.from(customMap.values())
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .slice(0, 10)
+    .map((item) => ({
+      label: item.label,
+      count: item.count,
+      percent: totalRecorded > 0 ? Math.round((item.count / totalRecorded) * 100) : 0,
+    }));
+
   const topReason = causes[0] && causes[0].count > 0 ? causes[0].reason : null;
 
   return {
@@ -277,5 +307,6 @@ export function buildObstacleSummary({ logs = [], missedReasons = [], from, to }
     totalRecorded,
     topReason,
     causes,
+    customReasons,
   };
 }

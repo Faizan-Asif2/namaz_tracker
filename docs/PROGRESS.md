@@ -22,7 +22,6 @@ See final summary for API keys, secrets, hosting setup, and real-device manual c
 
 ## Active detours (`CHANGE:` bookmarks)
 
-- **Custom manual prayer reason (replaces static `Other`):**
-  - **Where we were:** Modules 0–8 complete, working tree clean (`cda736e`).
-  - **Done (Step 1):** Kept `Sleep`, `Work`, `Travel` shortlist options; replaced static `Other` with `Write your own...` manual input (max 200 chars, saves `reason: 'other'` + `reasonNote`/`note` for `late`/`qada`/`missed`), added EN/UR/Roman UR labels, and added `TrackerPage.test.jsx` (27/27 client tests + build passing).
-  - **Left (Step 2):** Group/display actual manually typed reasons in the Top Obstacles card (`insights.service.js`, `insights.routes.js`, `HabitObstaclesCard.jsx`), run all server + client tests, log in `docs/CHANGELOG.md`, and return.
+None — **Custom manual prayer reason** detour (Steps 1 & 2) code is finished and logged in `docs/CHANGELOG.md`.
+- Client tests: **28/28 passed**, production build passed.
+- Server tests: **pending `TEST_DATABASE_URL`** in `server/.env` (the safety guard stopped all 22 suites from running against the primary DB; `buildObstacleSummary()` was also verified directly with Node and syntax checks passed).

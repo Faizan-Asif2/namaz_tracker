@@ -48,4 +48,41 @@ describe('HabitObstaclesCard', () => {
     expect(firstStep).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText(/1\/3 done/i)).toBeInTheDocument();
   });
+
+  it('displays custom reason counts and includes the top custom label in the badge', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        from: '2026-11-29',
+        to: '2026-12-28',
+        totalRecorded: 3,
+        topReason: 'other',
+        causes: [
+          { reason: 'other', count: 3, percent: 100 },
+          { reason: 'sleep', count: 0, percent: 0 },
+          { reason: 'work', count: 0, percent: 0 },
+          { reason: 'travel', count: 0, percent: 0 },
+        ],
+        customReasons: [
+          { label: 'Migraine', count: 2, percent: 67 },
+          { label: 'Doctor visit', count: 1, percent: 33 },
+        ],
+      }),
+    });
+
+    render(
+      <LanguageProvider>
+        <HabitObstaclesCard userId="u1" />
+      </LanguageProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Most common: Custom \(Migraine\)/i)).toBeInTheDocument();
+    });
+
+    expect(screen.getByText('Migraine')).toBeInTheDocument();
+    expect(screen.getByText('×2')).toBeInTheDocument();
+    expect(screen.getByText('Doctor visit')).toBeInTheDocument();
+    expect(screen.getByText('×1')).toBeInTheDocument();
+  });
 });

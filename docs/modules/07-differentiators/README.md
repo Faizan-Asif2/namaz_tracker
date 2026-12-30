@@ -15,9 +15,11 @@ Add thoughtful, supportive tools tailored to real daily life: optional reasons f
 
 ## File list
 
-- `server/src/modules/insights/insights.service.js` — Weekly insight analysis, comeback progression stages, and qada plan summary helpers.
-- `server/src/modules/insights/insights.routes.js` — Protected endpoints for missed reasons, weekly insight, smart reminders, comeback mode, and qada plan.
-- `server/src/modules/insights/insights.test.js` — Tests for reasons, weekly insight, smart reminder apply, comeback stages, and qada non-negative math.
+- `server/src/modules/insights/insights.service.js` — Weekly insight analysis, obstacle summary with case-insensitive `customReasons` grouping, comeback progression stages, and qada plan summary helpers.
+- `server/src/modules/insights/insights.routes.js` — Protected endpoints for missed reasons, weekly insight, obstacles (including custom notes), smart reminders, comeback mode, and qada plan.
+- `server/src/modules/insights/insights.test.js` — Tests for reasons, custom reason obstacle grouping/isolation, weekly insight, smart reminder apply, comeback stages, and qada non-negative math.
+- `client/src/modules/insights/HabitObstaclesCard.jsx` — Displays ranked obstacles, custom reason pills with repeat counts, and a gentle daily habit checklist.
+- `client/src/modules/insights/HabitObstaclesCard.test.jsx` — Tests for ranked obstacle display, custom reason badge/pills, and interactive checklist state.
 - `client/src/modules/tracking/TrackerPage.jsx` — Prayer tracker UI with `Sleep`/`Work`/`Travel` shortlist and `Write your own...` inline custom reason editor (with Save/Cancel/Edit and Enter/Escape support).
 - `client/src/modules/tracking/TrackerPage.test.jsx` — Tests for saving custom text on `late` and `missed` prayers, blank validation, and editing saved custom reasons.
 - `client/src/modules/i18n/translations.js` — Dictionaries for `en`, `ur`, and `roman_ur`.
