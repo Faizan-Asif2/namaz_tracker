@@ -6,7 +6,7 @@ Add thoughtful, supportive tools tailored to real daily life: optional reasons f
 
 ## Completed steps
 
-- [x] Optional reason (`sleep`, `work`, `travel`, `other`) on `late`, `qada`, and unmarked `missed` prayers
+- [x] Optional reason (`sleep`, `work`, `travel`, or manual custom text stored as `other` + `reasonNote`/`note`) on `late`, `qada`, and unmarked `missed` prayers
 - [x] Private 7-day weekly insight (`GET /api/insights/weekly`)
 - [x] Smart earlier reminder suggestion for the user's weakest prayer
 - [x] Step-by-step Comeback Mode (start with 1 prayer for 3 days, grow gently)
@@ -18,6 +18,8 @@ Add thoughtful, supportive tools tailored to real daily life: optional reasons f
 - `server/src/modules/insights/insights.service.js` — Weekly insight analysis, comeback progression stages, and qada plan summary helpers.
 - `server/src/modules/insights/insights.routes.js` — Protected endpoints for missed reasons, weekly insight, smart reminders, comeback mode, and qada plan.
 - `server/src/modules/insights/insights.test.js` — Tests for reasons, weekly insight, smart reminder apply, comeback stages, and qada non-negative math.
+- `client/src/modules/tracking/TrackerPage.jsx` — Prayer tracker UI with `Sleep`/`Work`/`Travel` shortlist and `Write your own...` inline custom reason editor (with Save/Cancel/Edit and Enter/Escape support).
+- `client/src/modules/tracking/TrackerPage.test.jsx` — Tests for saving custom text on `late` and `missed` prayers, blank validation, and editing saved custom reasons.
 - `client/src/modules/i18n/translations.js` — Dictionaries for `en`, `ur`, and `roman_ur`.
 - `client/src/modules/i18n/LanguageContext.jsx` — React context managing language selection and automatic RTL direction switching for Urdu.
 

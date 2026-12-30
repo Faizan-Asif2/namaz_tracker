@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PauseCircle, RotateCcw } from 'lucide-react';
+import { Pencil, PauseCircle, RotateCcw } from 'lucide-react';
 import StatusBadge from './StatusBadge.jsx';
 import HabitObstaclesCard from '../insights/HabitObstaclesCard.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 
 const MARK_OPTIONS = ['on_time', 'late', 'qada', 'excused'];
-const REASON_OPTIONS = ['sleep', 'work', 'travel', 'other'];
+const PRESET_REASONS = ['sleep', 'work', 'travel'];
+const MAX_REASON_NOTE_LENGTH = 200;
 
 export default function TrackerPage() {
   const { user } = useAuth();
@@ -18,9 +19,13 @@ export default function TrackerPage() {
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
   const [obstacleTick, setObstacleTick] = useState(0);
+  // Tracks which prayer row has the manual custom-reason input open and its draft text.
+  const [editingReasonPrayer, setEditingReasonPrayer] = useState(null);
+  const [customReasonDraft, setCustomReasonDraft] = useState('');
 
+  const userId = user?.id;
   const loadDay = useCallback(async () => {
-    if (!user) return;
+    if (!userId) return;
     setError('');
     try {
       const [dayRes, excusedRes] = await Promise.all([
@@ -40,13 +45,18 @@ export default function TrackerPage() {
     } catch {
       setError('Could not reach server right now.');
     }
-  }, [user, date]);
+  }, [userId, date]);
 
   useEffect(() => {
     loadDay();
   }, [loadDay]);
 
-  const handleMark = async (prayerKey, status, reason = null) => {
+  useEffect(() => {
+    setEditingReasonPrayer(null);
+    setCustomReasonDraft('');
+  }, [date]);
+
+  const handleMark = async (prayerKey, status, reason = null, reasonNote = null) => {
     setFeedback('');
     setError('');
     const res = await fetch('/api/tracking/logs', {
@@ -57,31 +67,70 @@ export default function TrackerPage() {
         date: dayData.date,
         prayer: prayerKey,
         status,
-        reason: reason || undefined,
+        reason: reason || null,
+        reasonNote: reason ? reasonNote || null : null,
       }),
     });
     const data = await res.json();
     if (!res.ok) {
       setError(data.error || 'Could not save mark');
-      return;
+      return false;
     }
     setFeedback(`Saved ${t.prayers[prayerKey]} as ${t.statuses[status]}.`);
     setObstacleTick((n) => n + 1);
     loadDay();
+    return true;
   };
 
-  const handleMissedReason = async (prayerKey, reason) => {
-    if (!reason) return;
+  const handleMissedReason = async (prayerKey, reason, note = null) => {
+    if (!reason) return false;
+    setFeedback('');
+    setError('');
     const res = await fetch('/api/insights/missed-reasons', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ date: dayData.date, prayer: prayerKey, reason }),
+      body: JSON.stringify({
+        date: dayData.date,
+        prayer: prayerKey,
+        reason,
+        note: note || null,
+      }),
     });
-    if (res.ok) {
-      setFeedback(`Reason saved for ${t.prayers[prayerKey]}.`);
-      setObstacleTick((n) => n + 1);
-      loadDay();
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'Could not save reason');
+      return false;
+    }
+    setFeedback(`Reason saved for ${t.prayers[prayerKey]}.`);
+    setObstacleTick((n) => n + 1);
+    loadDay();
+    return true;
+  };
+
+  const openCustomReasonEditor = (prayer) => {
+    setError('');
+    setEditingReasonPrayer(prayer.key);
+    setCustomReasonDraft(prayer.reason === 'other' ? prayer.reasonNote || '' : '');
+  };
+
+  const closeCustomReasonEditor = () => {
+    setEditingReasonPrayer(null);
+    setCustomReasonDraft('');
+  };
+
+  const handleSaveCustomReason = async (prayer) => {
+    const trimmed = customReasonDraft.trim();
+    if (!trimmed) {
+      setError(t.reasons.customRequired);
+      return;
+    }
+    const saved =
+      prayer.status === 'missed'
+        ? await handleMissedReason(prayer.key, 'other', trimmed)
+        : await handleMark(prayer.key, prayer.status, 'other', trimmed);
+    if (saved) {
+      closeCustomReasonEditor();
     }
   };
 
@@ -93,6 +142,7 @@ export default function TrackerPage() {
       credentials: 'include',
     });
     if (res.ok) {
+      if (editingReasonPrayer === prayerKey) closeCustomReasonEditor();
       setFeedback(`Undid mark for ${t.prayers[prayerKey]}.`);
       loadDay();
     } else {
@@ -187,7 +237,9 @@ export default function TrackerPage() {
                   <button
                     key={statusOption}
                     type="button"
-                    onClick={() => handleMark(prayer.key, statusOption, prayer.reason)}
+                    onClick={() =>
+                      handleMark(prayer.key, statusOption, prayer.reason, prayer.reasonNote)
+                    }
                     className={`px-3 py-1.5 text-xs rounded-lg border transition ${
                       prayer.marked && prayer.status === statusOption
                         ? 'bg-amber-400 text-[#052019] border-amber-400 font-semibold'
@@ -199,23 +251,83 @@ export default function TrackerPage() {
                 ))}
 
                 {(prayer.status === 'late' || prayer.status === 'qada' || prayer.status === 'missed') && (
-                  <select
-                    aria-label={`${t.reasons.addReason} for ${prayer.name}`}
-                    value={prayer.reason || ''}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (prayer.status === 'missed') handleMissedReason(prayer.key, val);
-                      else handleMark(prayer.key, prayer.status, val || null);
-                    }}
-                    className="nt-input px-2.5 py-1.5 text-xs"
-                  >
-                    <option value="">{t.reasons.addReason}</option>
-                    {REASON_OPTIONS.map((r) => (
-                      <option key={r} value={r}>
-                        {t.reasons[r]}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label={`${t.reasons.addReason} for ${prayer.name}`}
+                      value={editingReasonPrayer === prayer.key ? 'other' : prayer.reason || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === 'other') {
+                          openCustomReasonEditor(prayer);
+                          return;
+                        }
+                        if (editingReasonPrayer === prayer.key) closeCustomReasonEditor();
+                        if (prayer.status === 'missed') {
+                          if (val) handleMissedReason(prayer.key, val, null);
+                        } else {
+                          handleMark(prayer.key, prayer.status, val || null, null);
+                        }
+                      }}
+                      className="nt-input px-2.5 py-1.5 text-xs"
+                    >
+                      <option value="">{t.reasons.addReason}</option>
+                      {PRESET_REASONS.map((r) => (
+                        <option key={r} value={r}>
+                          {t.reasons[r]}
+                        </option>
+                      ))}
+                      <option value="other">{t.reasons.writeOwn}</option>
+                    </select>
+
+                    {editingReasonPrayer === prayer.key ? (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <input
+                          type="text"
+                          aria-label={`${t.reasons.customPlaceholder} for ${prayer.name}`}
+                          placeholder={t.reasons.customPlaceholder}
+                          maxLength={MAX_REASON_NOTE_LENGTH}
+                          value={customReasonDraft}
+                          onChange={(e) => setCustomReasonDraft(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleSaveCustomReason(prayer);
+                            } else if (e.key === 'Escape') {
+                              closeCustomReasonEditor();
+                            }
+                          }}
+                          className="nt-input px-2.5 py-1.5 text-xs w-52 sm:w-60"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSaveCustomReason(prayer)}
+                          className="nt-btn-emerald px-2.5 py-1.5 text-xs"
+                        >
+                          {t.reasons.saveReason}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={closeCustomReasonEditor}
+                          className="nt-btn-outline px-2.5 py-1.5 text-xs"
+                        >
+                          {t.reasons.cancelReason}
+                        </button>
+                      </div>
+                    ) : (
+                      prayer.reason === 'other' &&
+                      prayer.reasonNote && (
+                        <button
+                          type="button"
+                          onClick={() => openCustomReasonEditor(prayer)}
+                          aria-label={`${t.reasons.editReason} for ${prayer.name}`}
+                          className="inline-flex items-center gap-1 rounded-lg border border-amber-400/35 bg-amber-400/10 px-2.5 py-1 text-xs nt-gold hover:bg-amber-400/20"
+                        >
+                          <span>{prayer.reasonNote}</span>
+                          <Pencil className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        </button>
+                      )
+                    )}
+                  </div>
                 )}
 
                 {prayer.marked && (
